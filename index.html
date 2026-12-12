@@ -38,6 +38,11 @@ details{margin:12px 0;color:#9aa0ae;font-size:12px;line-height:1.5}summary{curso
 #tog button{padding:2px 8px;font-size:12px}aside summary h3{display:inline-block;margin:0 0 6px}aside details{margin:10px 0}.bar{height:7px;background:#1d2330;border-radius:4px;margin:5px 0 3px;overflow:hidden}.bar i{display:block;height:100%}#force small{color:#8a90a0}
 #tog label{cursor:pointer;white-space:nowrap}#tog input{vertical-align:middle;margin:0 3px 0 0}
 .sw{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;margin-right:4px}
+#guide{width:min(680px,100vw);max-width:none;max-height:88vh;padding:0;background:#121722;color:#c9ccd6;border:1px solid #2e3546;border-radius:10px}#guide::backdrop{background:rgba(0,0,0,.6)}
+.gh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#151a25;padding:10px 14px;border-bottom:1px solid #232937}.gh b{color:#fff;font-size:15px}
+#gbody{padding:4px 14px 18px;font-size:14px;line-height:1.5}#glist details{margin:0;border-bottom:1px solid #232937;font-size:14px;color:#c9ccd6}#glist summary{padding:11px 2px;color:#fff;font-weight:600}#glist summary i{font-style:normal;font-weight:400;font-size:11px;color:#26a69a;margin-left:6px}
+#glist details>div{padding:0 2px 14px}#glist svg{display:block;width:100%;max-width:440px;background:#0f131c;border-radius:8px;margin:2px 0 8px;padding:6px}#glist ol{margin:4px 0 8px;padding-left:20px}#glist li{margin:3px 0}#glist p{margin:6px 0}
+.gn,.gs{background:#1a2030;border-radius:6px;padding:7px 10px}.gx{color:#8a90a0}
 #wake{display:none}
 @media (max-width:900px){
 html,body{height:auto}body{padding-bottom:env(safe-area-inset-bottom)}
@@ -49,6 +54,7 @@ main{display:block;height:auto}#left{display:block;padding:4px}
 #leg{font-size:11px;right:70px;left:4px;white-space:normal}
 aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pfam label{display:inline-block;padding:5px 0}
 }
+@media (max-width:900px){#guide{width:100vw;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}}
 @media (max-width:900px) and (orientation:landscape){#wrapMain{height:88vh;height:88svh;min-height:260px}}
 </style>
 </head>
@@ -58,6 +64,7 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
   <select id="sym"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XAUUSDT</option></select>
   <input id="symc" placeholder="altra coppia + Invio" size="15">
   <span id="tfs"><button data-tf="5m">5m</button> <button data-tf="15m">15m</button> <button data-tf="30m">30m</button> <button data-tf="1h">1h</button></span>
+  <button id="gopen">Guida strategie</button>
   <label>Ordini grandi da <input id="thr" type="number" step="50000" min="10000" style="width:100px"> $</label>
   <label><input type="checkbox" id="snd"> Suoni</label>
   <label id="wake"><input type="checkbox" id="wk"> Schermo sempre acceso</label>
@@ -77,6 +84,7 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
       <label><input type="checkbox" data-k="sess">Sessioni</label>
       <label><input type="checkbox" data-k="div">Divergenze CVD</label>
       <label><input type="checkbox" data-k="pat">Pattern</label>
+      <label><input type="checkbox" data-k="fibl">Livelli Fibonacci</label>
       <label><input type="checkbox" data-k="trap">Zone intrappolati</label>
       <label><input type="checkbox" data-k="bub">Bolle</label>
       <label><input type="checkbox" data-k="walls">Book adesso</label>
@@ -118,6 +126,9 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
     </details>
   </aside>
 </main>
+<dialog id="guide"><div class="gh"><b>Guida alle strategie</b><button id="gclose">Chiudi</button></div><div id="gbody">
+  <p>Le strategie del video, spiegate semplici. Dove vedi <span style="color:#26a69a">sul grafico</span> FlowRadar le disegna da solo. La prova storica dice quante volte hanno funzionato davvero: quasi sempre come entrare a caso, quindi usale per capire il mercato, non come segnale.</p>
+  <div id="glist"></div></div></dialog>
 <script>
 'use strict';
 const LC = LightweightCharts, F = 'https://fapi.binance.com', SP = 'https://api.binance.com';
@@ -157,7 +168,7 @@ const vwo = {priceLineVisible: false, lastValueVisible: false, crosshairMarkerVi
 const vwS = chM.addLineSeries({...vwo, color: '#42a5f5', lineWidth: 2, lastValueVisible: true, title: 'VWAP'});
 const vwU = chM.addLineSeries({...vwo, color: 'rgba(66,165,245,.45)', lineWidth: 1, lineStyle: 2});
 const vwD = chM.addLineSeries({...vwo, color: 'rgba(66,165,245,.45)', lineWidth: 1, lineStyle: 2});
-const DEF_SHOW = {fp: 1, heat: 1, tab: 1, sig: 1, vwap: 1, prof: 1, liq: 1, lev: 1, sess: 1, div: 1, pat: 1, trap: 1, bub: 1, walls: 1, dnum: 1};
+const DEF_SHOW = {fibl: 0, fp: 1, heat: 1, tab: 1, sig: 1, vwap: 1, prof: 1, liq: 1, lev: 1, sess: 1, div: 1, pat: 1, trap: 1, bub: 1, walls: 1, dnum: 1};
 let SHOW; try { SHOW = {...DEF_SHOW, ...JSON.parse(localStorage.fr_show || '{}')}; } catch (e) { SHOW = {...DEF_SHOW}; }
 chM.timeScale().subscribeVisibleLogicalRangeChange(r => { if (!r) return; chD.timeScale().setVisibleLogicalRange(r); chO.timeScale().setVisibleLogicalRange(r); });
 
@@ -619,6 +630,7 @@ function draw() {
       S.vprof = pr;
     }
   }
+  drawFib(x, X, Y, pw);
   const foot = drawFoot(x, X, Y, i0, i1, bs);
   // liquidazioni stimate (calamite di prezzo)
   if (SHOW.liq && S.liq.length) {
@@ -1190,7 +1202,7 @@ function drawExt(x, X, Y, i0, i1, pw) {                           // massimo e m
 }
 
 // ---------------------------------------------------------------- viste rapide
-const VIEWS = {flusso: ['fp', 'heat', 'tab', 'sig', 'walls', 'bub'], livelli: ['vwap', 'prof', 'liq', 'lev', 'sess', 'sig', 'tab'], pattern: ['pat', 'div', 'tab'], tutto: Object.keys(DEF_SHOW)};
+const VIEWS = {flusso: ['fp', 'heat', 'tab', 'sig', 'walls', 'bub'], livelli: ['vwap', 'prof', 'liq', 'lev', 'sess', 'sig', 'tab'], pattern: ['pat', 'fibl', 'div', 'tab'], tutto: Object.keys(DEF_SHOW)};
 function zoomView() {
   const w = chM.timeScale().width() || 900, n = S.C.length; if (!n) return;
   if (localStorage.fr_view === 'flusso') { const k = Math.max(MOB ? 4 : 6, Math.floor(w / (MOB ? 58 : 92))); chM.timeScale().setVisibleLogicalRange({from: n - k + 1, to: n + 0.9}); }
@@ -1204,7 +1216,182 @@ function syncTog() {
   document.querySelectorAll('#tog input').forEach(cb => { cb.checked = !!SHOW[cb.dataset.k]; });
   document.querySelectorAll('#tog button').forEach(b => b.classList.toggle('on', b.dataset.v === localStorage.fr_view));
 }
-document.querySelectorAll('#tog button').forEach(b => b.onclick = () => setView2(b.dataset.v, true));
+document.querySelectorAll('#tog button').forEach(b => b.onclick = () => { try { PSH = {fig: 1, str: 1, arm: 1, rsi: 1, ...JSON.parse(localStorage.fr_pat || '{}')}; } catch (e) { } pfamSync(); setView2(b.dataset.v, true); });
+
+// ---------------------------------------------------------------- Fibonacci automatico: gamba piu' ampia delle ultime 120 candele
+const FIBS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+function fibLeg() {
+  const l = S.C.slice(-120); if (l.length < 30) return null;
+  let hi = l[0], lo = l[0]; for (const c of l) { if (c.h >= hi.h) hi = c; if (c.l <= lo.l) lo = c; }
+  if (hi === lo) return null;
+  const up = lo.t < hi.t, rg = hi.h - lo.l;
+  return {up, a: up ? lo : hi, b: up ? hi : lo, hi: hi.h, lo: lo.l, at: r => up ? hi.h - r * rg : lo.l + r * rg, now: up ? (hi.h - S.last) / rg : (S.last - lo.l) / rg};
+}
+function drawFib(x, X, Y, pw) {
+  if (!SHOW.fibl) return; const f = fibLeg(); if (!f) return;
+  const xa = X(f.a.t), xb = X(f.b.t), x0 = xa == null ? 0 : Math.max(0, xa), cols = ['120,123,134', '239,83,80', '255,167,38', '102,187,106', '38,166,154', '66,165,245', '120,123,134'];
+  if (x0 >= pw) return;
+  FIBS.forEach((r, i) => {
+    const y = Y(f.at(r)); if (y == null) return;
+    if (i) { const y0 = Y(f.at(FIBS[i - 1])); if (y0 != null) { x.fillStyle = 'rgba(' + cols[i] + ',.07)'; x.fillRect(x0, Math.min(y, y0), pw - x0, Math.abs(y - y0)); } }
+    x.strokeStyle = 'rgba(' + cols[i] + ',' + (r === 0.382 || r === 0.618 ? 1 : 0.6) + ')'; x.lineWidth = r === 0.382 || r === 0.618 ? 1.5 : 1;
+    x.beginPath(); x.moveTo(x0, y); x.lineTo(pw, y); x.stroke();
+    const s = r + '  ' + fp(f.at(r)); x.fillStyle = 'rgba(15,19,28,.8)'; x.fillRect(x0 + 3, y - 13, x.measureText(s).width + 6, 12); x.fillStyle = 'rgb(' + cols[i] + ')'; x.fillText(s, x0 + 6, y - 3);
+  });
+  const ya = Y(f.up ? f.lo : f.hi), yb = Y(f.up ? f.hi : f.lo);
+  if (xa != null && xb != null && ya != null && yb != null) { x.strokeStyle = 'rgba(224,227,235,.7)'; x.lineWidth = 1; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(xa, ya); x.lineTo(xb, yb); x.stroke(); x.setLineDash([]); }
+}
+
+// ---------------------------------------------------------------- Guida alle strategie (argomenti del video, spiegati con parole nostre)
+const gG = '#26a69a', gR = '#ef5350', gW = '#c9ccd6', gY = '#ffd54f', gB = '#42a5f5', gV = '#ab47bc';
+const gp = (pts, col, d) => '<polyline points="' + pts + '" fill="none" stroke="' + (col || gW) + '" stroke-width="2" stroke-linejoin="round"' + (d ? ' stroke-dasharray="4 3"' : '') + '/>';
+const gb = (x, y, w, h, col, o) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + col + '" fill-opacity="' + (o || 0.3) + '"/>';
+const gt = (x, y, s, col) => '<text x="' + x + '" y="' + y + '" fill="' + (col || '#8a90a0') + '" font-size="10">' + s + '</text>';
+const go = (x, y, col) => '<circle cx="' + x + '" cy="' + y + '" r="4" fill="none" stroke="' + (col || gY) + '" stroke-width="2"/>';
+const gc = (x, h, a, b, l, up) => '<path d="M' + x + ' ' + h + 'V' + l + '" stroke="' + (up ? gG : gR) + '" stroke-width="2"/>' + gb(x - 5, a, 10, Math.max(2, b - a), up ? gG : gR, 1);   // candela: alto, corpo, basso
+const FIGN = ['Triangolo simmetrico', 'Triangolo ascendente', 'Triangolo discendente', 'Cuneo ascendente', 'Cuneo discendente', 'Rettangolo', 'Bandiera rialzista', 'Bandiera ribassista'];
+const REVN = ['Doppio massimo', 'Doppio minimo', 'Testa e spalle', 'Testa e spalle rovesciato'], ARMN = ['Armonico Gartley', 'Armonico Bat', 'Armonico Butterfly', 'Armonico Crab'];
+// t titolo, s disegno, c cos'e', u come si usa (passi), a attenzione, k cosa accendere, f famiglia pattern, n nomi per la prova storica
+const GUIDE = [
+  {t: 'Fibonacci (ritracciamenti)', k: ['fibl'], f: 'fib', n: ['Fibonacci 0.5-0.65'],
+    s: gb(0, 37, 220, 18, gG, 0.15) + [[12, '0'], [34, '0.382'], [42, '0.5'], [52, '0.618'], [78, '1']].map(v => '<path d="M0 ' + v[0] + 'H220" stroke="#555c6e"/>' + gt(v[1] === '0.5' ? 172 : 192, v[0] + (v[0] > 50 ? 9 : -2), v[1])).join('') + gp('10,78 35,50 45,58 90,12 115,36', gW) + gp('115,36 160,4', gG, 1) + go(115, 36),
+    c: 'Dopo una salita o una discesa forte, il prezzo spesso torna indietro di un pezzo prima di continuare. I livelli di Fibonacci dividono quel movimento in percentuali (23.6%, 38.2%, 50%, 61.8%, 78.6%) e le usano come possibili supporti o resistenze.',
+    u: ['Trova un movimento chiaro: un minimo e il massimo successivo (se il prezzo scende, al contrario).', 'Tira lo strumento dal minimo al massimo. FlowRadar lo fa da solo sulla gamba più ampia delle ultime 120 candele.', 'Aspetta che il prezzo torni su uno dei livelli. Il video indica lo 0.382 come il più frequente; molti guardano anche la zona 0.5-0.618.', 'Non basta che tocchi: cerca una conferma, per esempio una candela di rifiuto o i venditori che si esauriscono nel footprint.', 'Se supera lo 0.786 o l’1, l’idea è saltata: quella gamba non regge più.'],
+    a: 'Con cinque livelli vicini tra loro il prezzo ne tocca quasi sempre uno: è facile vedere "funzionare" Fibonacci anche quando è un caso.'},
+  {t: 'Rotture (breakout)', k: ['pat'], f: 'fig', n: FIGN,
+    s: gp('5,30 150,30', '#555c6e') + gp('5,62 150,62', '#555c6e') + gp('5,60 25,32 45,60 70,32 95,60 120,34 135,44', gW) + gp('135,44 180,6', gG) + go(150, 31),
+    c: 'Il prezzo resta chiuso per un po’ tra due linee (compratori e venditori in equilibrio), poi esce con un movimento veloce. Le figure più note sono triangoli, cunei, rettangoli e bandiere.',
+    u: ['Riconosci la zona stretta: almeno due massimi e due minimi dentro due linee.', 'Aspetta che una candela chiuda fuori, non solo che la superi con la coda.', 'Guarda il volume: una rottura vera di solito ha volume e delta forti nella stessa direzione.', 'L’idea è sbagliata se il prezzo rientra dentro la figura.'],
+    a: 'Le false rotture sono molto comuni: chi entra al volo resta spesso intrappolato. È quello che segnalano le etichette "Trap".'},
+  {t: 'Inversioni', k: ['pat'], f: 'fig', n: REVN,
+    s: gp('5,80 45,18 75,52 105,18 130,52', gW) + gp('130,52 170,84', gR) + gp('40,52 170,52', gY, 1) + gt(30, 11, 'doppio massimo'),
+    c: 'Figure che compaiono quando un trend sta perdendo forza e può girare: doppio o triplo massimo/minimo, testa e spalle, tazza con manico.',
+    u: ['Serve un trend prima: senza trend non c’è niente da invertire.', 'Guarda la "linea del collo", cioè il minimo (o massimo) in mezzo alla figura.', 'La figura vale solo quando il prezzo chiude oltre quella linea.', 'Se torna oltre l’ultimo massimo o minimo, la figura è annullata.'],
+    a: 'FlowRadar riconosce doppi massimi/minimi e testa e spalle. Non cerca tripli massimi/minimi e tazza con manico.'},
+  {t: 'Onde di Elliott',
+    s: gp('5,82 35,50 50,68 95,18 115,40 145,6', gG) + gp('145,6 165,36 180,22 205,58', gR) + [[33, 46, '1'], [46, 80, '2'], [90, 14, '3'], [112, 52, '4'], [150, 10, '5'], [160, 48, 'A'], [178, 18, 'B'], [200, 72, 'C']].map(v => gt(v[0], v[1], v[2], gW)).join(''),
+    c: 'Teoria secondo cui il mercato si muove in 5 onde nella direzione del trend (1-2-3-4-5), seguite da 3 onde contrarie (A-B-C).',
+    u: ['L’onda 2 non può tornare sotto l’inizio dell’onda 1; spesso si ferma intorno allo 0.618.', 'L’onda 3 non può essere la più corta tra 1, 3 e 5. Il video dice che deve essere la più lunga: spesso lo è, ma la regola classica è questa.', 'L’onda 4 resta sopra il massimo dell’onda 1; spesso torna intorno allo 0.382.', 'L’uso tipico è cercare l’ingresso alla fine dell’onda 2 o 4.'],
+    a: 'È molto soggettiva: due persone contano onde diverse sullo stesso grafico. Per questo non c’è il riconoscimento automatico; per i ritorni usa i livelli di Fibonacci.'},
+  {t: 'Fair Value Gap (FVG)', k: ['pat'], f: 'fvg', n: ['Fair Value Gap'],
+    s: gb(50, 40, 150, 14, gV, 0.35) + gc(40, 54, 60, 72, 78, 1) + gc(60, 26, 30, 64, 68, 1) + gc(80, 12, 18, 32, 40, 1) + gp('90,22 120,10 145,46', gW) + gp('145,46 190,8', gG, 1) + go(145, 46),
+    c: 'Una candela così veloce che lascia un vuoto: tra la coda della candela prima e quella dopo non c’è sovrapposizione. Lì gli scambi sono stati sbilanciati da una parte sola.',
+    u: ['Trova una candela con corpo grande.', 'Il vuoto è lo spazio tra la coda della candela precedente e quella della successiva.', 'Può fare da calamita: il prezzo spesso ci torna prima di continuare.', 'Se lo attraversa tutto e chiude dall’altra parte, il vuoto non vale più.'],
+    a: 'Nei mercati veloci se ne formano moltissimi: quelli piccoli contano poco. FlowRadar mostra solo quelli ampi.'},
+  {t: 'Figure di candele', k: ['pat'], f: 'cnd', n: ['Engulfing', 'Martello', 'Shooting star'],
+    s: gc(25, 34, 40, 54, 60, 0) + gc(42, 28, 34, 62, 66, 1) + gt(8, 82, 'engulfing') + gc(100, 28, 30, 40, 72, 1) + gt(82, 82, 'martello') + gc(145, 14, 48, 58, 60, 0) + gt(118, 10, 'shooting star') + '<path d="M195 22V66M189 44H201" stroke="#c9ccd6" stroke-width="2"/>' + gt(184, 82, 'doji'),
+    c: 'La forma di una o due candele racconta chi ha vinto in quel momento.',
+    u: ['Engulfing: la candela copre tutto il corpo della precedente, quindi forza nella sua direzione.', 'Martello: coda lunga sotto, i venditori hanno spinto ma sono stati respinti.', 'Shooting star: coda lunga sopra, respinti i compratori.', 'Doji: apertura e chiusura quasi uguali, indecisione.', 'Contano di più su un livello importante, non a metà strada.'],
+    a: 'Una candela da sola dice poco. Aprila nel footprint: lì vedi se chi spingeva è stato davvero assorbito. I doji non vengono segnalati.'},
+  {t: 'Heikin Ashi',
+    s: [[20, 60], [38, 52], [56, 42], [74, 30], [92, 22]].map(v => gc(v[0], v[1] - 8, v[1], v[1] + 16, v[1] + 16, 1)).join('') + [[112, 26], [130, 36], [148, 48], [166, 58]].map(v => gc(v[0], v[1], v[1], v[1] + 16, v[1] + 24, 0)).join(''),
+    c: 'Un altro modo di disegnare le candele: ogni candela è una media con la precedente, quindi il grafico è più liscio e il trend si vede meglio.',
+    u: ['Tante verdi di fila: trend in salita. Tante rosse: in discesa.', 'Corpo grande: trend forte. Corpo che si rimpicciolisce: sta rallentando.'],
+    a: 'I prezzi che mostra non sono quelli reali: non usarli per decidere ingressi o stop. Non è in FlowRadar proprio perché qui servono i prezzi e i volumi veri.'},
+  {t: 'Fasi lunari',
+    s: '<circle cx="45" cy="42" r="20" fill="#2a3142" stroke="#c9ccd6"/><circle cx="150" cy="42" r="20" fill="#e0e3eb"/>' + gt(22, 80, 'nuova: rialzo', gG) + gt(122, 80, 'piena: ribasso', gR),
+    c: 'Alcuni credono che la luna influenzi l’umore delle persone e quindi i mercati: luna nuova favorevole al rialzo, luna piena al ribasso.',
+    u: ['Anche chi la usa la tiene solo come conferma, mai come segnale principale.'],
+    a: 'Non c’è un motivo solido per cui dovrebbe funzionare. L’ho messa solo perché è nel video; in FlowRadar non c’è.'},
+  {t: 'Renko',
+    s: [[20, 64], [36, 52], [52, 40], [68, 28], [84, 16]].map(v => gb(v[0], v[1], 16, 12, gG, 0.9)).join('') + [[100, 28], [116, 40], [132, 52]].map(v => gb(v[0], v[1], 16, 12, gR, 0.9)).join(''),
+    c: 'Un grafico a mattoncini che ignora il tempo: un mattone nuovo compare solo quando il prezzo si muove di una certa quantità, per esempio l’1%.',
+    u: ['Mattoni verdi di fila: trend in salita. Rossi: in discesa.', 'Serve a togliere i movimenti piccoli e vedere solo quelli veri.'],
+    a: 'Nasconde quanto tempo è passato e quanto si è scambiato, e non mostra il prezzo esatto. Non è in FlowRadar.'},
+  {t: 'Pattern armonici', k: ['pat'], f: 'arm', n: ARMN,
+    s: '<polygon points="15,78 60,14 90,48 15,78" fill="#ab47bc" fill-opacity=".25"/><polygon points="90,48 130,22 165,68" fill="#ab47bc" fill-opacity=".25"/>' + gp('15,78 60,14 90,48 130,22 165,68', gW) + gp('165,68 200,34', gG, 1) + [[6, 88, 'X'], [56, 10, 'A'], [86, 62, 'B'], [128, 17, 'C'], [162, 84, 'D']].map(v => gt(v[0], v[1], v[2], gY)).join(''),
+    c: 'Quattro movimenti a forma di M o W (punti X-A-B-C-D) le cui lunghezze rispettano rapporti di Fibonacci precisi. L’idea è che nel punto D il prezzo si giri.',
+    u: ['Bat: B torna tra 0.382 e 0.5 del tratto XA, C tra 0.382 e 0.886 del tratto AB, D intorno a 0.886 di XA.', 'Gartley: B a 0.618, D a 0.786. Butterfly: B a 0.786, D a 1.27 o più. Crab: D a 1.618.', 'Si guarda il punto D: se regge, si cerca l’inversione; se lo supera, il pattern è fallito.'],
+    a: 'Sono rari: nella prova storica i casi sono pochi e non bastano a dire se funzionano. FlowRadar misura i rapporti da solo.'},
+  {t: 'Supporti e resistenze', k: ['pat', 'lev'], f: 'sr', n: ['Supporto', 'Resistenza'],
+    s: gp('5,20 210,20', gR, 1) + gp('5,70 210,70', gG, 1) + gp('5,45 30,70 60,21 95,69 130,21 165,69 195,40', gW) + go(30, 70, gG) + go(95, 69, gG) + go(165, 69, gG) + go(60, 21, gR) + go(130, 21, gR),
+    c: 'Prezzi dove il mercato si è girato più volte. Supporto: sotto, dove entrano i compratori. Resistenza: sopra, dove entrano i venditori.',
+    u: ['Segna i prezzi toccati almeno 2 o 3 volte (FlowRadar ne chiede 3).', 'Guarda cosa succede quando ci torna: rimbalzo, oppure rottura con volume.', 'Una resistenza rotta spesso diventa supporto, e viceversa.', 'Controlla il calore del book: se lì ci sono ordini grandi, il livello è difeso adesso.'],
+    a: 'Sono zone, non linee esatte. Appena oltre si accumulano gli stop, quindi il prezzo spesso le supera di poco e poi rientra.'},
+  {t: 'Supporti dinamici', k: ['vwap'],
+    s: gp('5,78 60,62 120,42 205,22', gB) + gp('5,66 25,50 45,66 75,36 100,48 130,18 160,32 200,6', gW) + go(45, 66) + go(100, 48) + go(160, 32),
+    c: 'Come supporti e resistenze, ma invece di una riga fissa si usa una linea che si muove col prezzo, di solito una media mobile.',
+    u: ['In un trend in salita il prezzo tende a tornare sulla linea e a ripartire.', 'Se chiude dall’altra parte e ci resta, il trend si sta indebolendo.', 'In FlowRadar questo ruolo lo fa il VWAP: la media pesata sui volumi veri di oggi.'],
+    a: 'Nei mercati laterali il prezzo attraversa la linea in continuazione e non serve a niente.'},
+  {t: 'Linee di tendenza', k: ['pat'], f: 'fig',
+    s: gp('10,82 205,26', gY) + gp('10,80 35,46 60,67 95,28 120,50 150,14 175,34 205,4', gW) + go(60, 67) + go(120, 50) + go(175, 34),
+    c: 'Una riga in diagonale che unisce i minimi di una salita (o i massimi di una discesa) e mostra la direzione del mercato.',
+    u: ['Unisci almeno due minimi crescenti; il terzo tocco la conferma.', 'Finché il prezzo resta sopra, il trend è vivo. Un ritorno sulla linea è il punto che molti usano per entrare.', 'Una chiusura netta dall’altra parte dice che il trend potrebbe essere finito.'],
+    a: 'Spostando di poco i punti la linea cambia molto. FlowRadar disegna da solo le linee di triangoli, cunei e canali, non quelle singole.'},
+  {t: 'Angoli di Gann',
+    s: [[60, 2], [110, 2], [205, 2], [205, 40], [205, 62]].map((v, i) => gp('10,82 ' + v[0] + ',' + v[1], i === 2 ? gY : '#555c6e')).join('') + gp('10,82 45,50 70,56 110,24 140,32 180,10', gW),
+    c: 'Un ventaglio di linee con angoli diversi che parte da un minimo o un massimo. Ogni linea può fare da supporto o resistenza, e l’angolo misura la forza del trend.',
+    u: ['Prezzo sulle linee ripide: trend forte. Su quelle piatte: trend debole.', 'Prima si blocca il rapporto tra prezzo e barre del grafico, poi si mette la linea principale a 45 gradi.'],
+    a: 'L’angolo dipende da come è zoomato il grafico: cambi scala e cambiano i risultati. Non è in FlowRadar.'},
+  {t: 'Indicatori di momentum',
+    s: gp('5,40 40,30 70,14 100,20 140,36 200,30', gW) + gp('5,72 50,56 85,52 130,70 200,80', gB) + gp('5,80 50,66 90,56 130,64 200,72', '#ff9800') + go(112, 62) + gt(120, 56, 'incrocio MACD'),
+    c: 'Misurano direzione e forza del movimento. Funzionano meglio quando c’è un trend.',
+    u: ['MACD: due linee; se si incrociano verso l’alto rialzo, verso il basso ribasso.', 'Media mobile: prezzo sopra rialzo, sotto ribasso.', 'Parabolic SAR: pallino sotto il prezzo rialzo, sopra ribasso.', 'Supertrend: verde rialzo, rosso ribasso.'],
+    a: 'Sono tutti calcolati sul prezzo passato, quindi arrivano in ritardo. Al loro posto FlowRadar ha "Forza del movimento", che guarda chi compra e vende davvero.'},
+  {t: 'Oscillatori (RSI, Stocastico)',
+    s: gb(0, 8, 220, 14, gR, 0.15) + gb(0, 66, 220, 14, gG, 0.15) + gp('5,44 30,20 45,12 65,34 95,50 120,74 140,60 175,28 205,40', gV) + gt(150, 18, 'ipercomprato') + gt(4, 77, 'ipervenduto'),
+    c: 'Una linea che va da 0 a 100 e dice se il prezzo ha corso troppo. Servono soprattutto nei mercati laterali.',
+    u: ['RSI sopra 70: ipercomprato, possibile discesa. Sotto 30: ipervenduto, possibile salita.', 'Stocastico: stessa idea con due linee (80 e 20), e si guardano anche i loro incroci.'],
+    a: 'In un trend forte possono restare "ipercomprati" molto a lungo mentre il prezzo continua a salire. FlowRadar usa l’RSI solo per cercare le divergenze.'},
+  {t: 'Divergenze', k: ['pat', 'div'], f: 'rsi', n: ['Divergenza RSI'],
+    s: gp('5,44 45,16 75,34 120,6 150,24', gW) + gp('45,16 120,6', gR) + gp('5,80 45,56 75,74 120,64 150,82', gV) + gp('45,56 120,64', gR) + gt(160, 18, 'prezzo su') + gt(160, 70, 'forza giù'),
+    c: 'Il prezzo e l’indicatore non sono d’accordo: il prezzo fa un massimo più alto ma l’indicatore ne fa uno più basso (o il contrario sui minimi). Vuol dire che il movimento ha meno forza.',
+    u: ['Confronta gli ultimi due massimi in una salita, o gli ultimi due minimi in una discesa.', 'Se il prezzo sale e la forza scende, possibile inversione al ribasso, e viceversa.', 'In FlowRadar ne hai due tipi: con l’RSI e con il CVD, cioè gli acquisti e le vendite reali.'],
+    a: 'Può ripetersi tre o quattro volte prima che il prezzo giri, o non girare affatto.'},
+  {t: 'Indicatori di volume', k: ['vwap', 'prof', 'tab'],
+    s: [[8, 10, 34], [18, 18, 60], [28, 26, 90], [38, 20, 70], [48, 12, 40], [58, 8, 24]].map(v => gb(0, v[0] + 4, v[2], 8, v[2] > 80 ? gY : gB, 0.6)).join('') + gp('100,60 130,30 160,44 205,14', gW) + gp('100,66 150,48 205,34', gB) + gt(168, 52, 'VWAP', gB) + gt(94, 40, 'POC', gY),
+    c: 'Dicono quanti soldi ci sono dietro un movimento. Sono la base di FlowRadar.',
+    u: ['Volume: più è alto, più gente ha partecipato a quella candela.', 'VWAP: prezzo medio pagato oggi. Sopra, chi ha comprato oggi è in guadagno; si usa anche come supporto dinamico.', 'Profilo volumi: quanto si è scambiato a ogni prezzo. I prezzi con tanti scambi (POC) attirano, quelli vuoti si attraversano in fretta.'],
+    a: 'Il volume dice quanta gente c’è, non chi vincerà.'},
+  {t: 'Domanda e offerta (order block)', k: ['pat'], f: 'sd', n: ['Zona di domanda', 'Zona di offerta'],
+    s: gb(20, 58, 185, 14, gG, 0.3) + gp('5,50 25,64 40,62 75,14 110,26 140,58', gW) + gp('140,58 190,10', gG, 1) + go(140, 58) + gt(150, 82, 'domanda', gG),
+    c: 'Zone da cui è partito un movimento forte. Se da lì il prezzo è salito di colpo è domanda (compratori); se è crollato è offerta (venditori). L’idea è che ci siano ancora ordini in attesa.',
+    u: ['Trova una spinta veloce e guarda la piccola zona da cui è partita.', 'Aspetta che il prezzo ci torni e controlla se reagisce.', 'La prima volta che ci torna conta di più: ogni tocco consuma gli ordini rimasti.', 'Se chiude oltre la zona, non vale più.'],
+    a: 'Nel grafico la zona è ricavata dal prezzo. Se adesso ci sono davvero ordini lo vedi nel calore del book.'},
+  {t: 'Struttura del mercato: BOS e CHoCH', k: ['pat'], f: 'str', n: ['BOS', 'CHoCH'],
+    s: gp('5,80 35,48 55,62 85,30 110,46 140,12 160,34', gW) + gp('160,34 175,24 205,66', gR) + gp('35,48 72,48', gG, 1) + gp('110,46 195,46', gR, 1) + gt(50, 44, 'BOS', gG) + gt(180, 42, 'CHoCH', gR),
+    c: 'Leggere la sequenza di massimi e minimi. In salita sono sempre più alti, in discesa sempre più bassi.',
+    u: ['BOS (rottura della struttura): il prezzo supera l’ultimo massimo in una salita. Il trend continua.', 'CHoCH (cambio di carattere): in una salita rompe l’ultimo minimo. Primo segnale che il trend può cambiare.', 'Si usa come bussola: prima capisci la direzione, poi cerchi gli altri pattern in quel verso.'],
+    a: 'Sui timeframe bassi i CHoCH falsi sono tantissimi. Guarda prima 1h, poi scendi a 15m o 5m.'}
+];
+function gStat(names) {
+  const s = PSTAT[S.tf]; if (!s || !names) return ''; let n = 0, w = 0, b = 0;
+  for (const k of names) for (const d of [1, -1]) { const x = s.p[k + '|' + d]; if (x) { n += x[0]; w += x[0] * x[1]; b += x[0] * s.base[d]; } }
+  return !n ? '' : '<p class="gs"><b>Prova storica ' + S.tf + ':</b> ' + (n < 100 ? 'solo ' + n + ' casi, troppo pochi per dire se funziona.' : (w / n).toFixed(0) + '% vinte su ' + n + ' casi; entrando a caso ' + (b / n).toFixed(0) + '%.') + '</p>';
+}
+function gNow(g) {
+  const o = [];
+  if (g.k && g.k.includes('fibl')) { const f = fibLeg(); if (f) { const nx = FIBS.slice(1, -1).find(r => r > f.now);
+    o.push('Gamba in ' + (f.up ? 'salita' : 'discesa') + ' da ' + fp(f.up ? f.lo : f.hi) + ' a ' + fp(f.up ? f.hi : f.lo) + '. Ritorno fatto finora: ' + Math.round(Math.max(0, f.now) * 100) + '%' + (nx ? '; prossimo livello ' + nx + ' a ' + fp(f.at(nx)) : '; ha superato tutti i livelli') + '.'); } }
+  if (g.f && S.pat && g.n) {
+    const nm = e => g.n.includes(e.name), vs = e => e.dir === 1 ? ' rialzista' : e.dir === -1 ? ' ribassista' : '';
+    if (g.f === 'str') o.push('Struttura ' + (S.pat.trend === 1 ? 'rialzista' : S.pat.trend === -1 ? 'ribassista' : 'non definita') + '.');
+    const p = S.pat.pend.filter(nm).length, l = S.pat.done.filter(nm).pop();
+    if (p) o.push(p + ' in formazione.');
+    if (l) { const k = S.pat.n - 1 - l.i; o.push('Ultimo confermato: ' + l.name + vs(l) + (k ? ', ' + k + (k === 1 ? ' candela fa' : ' candele fa') : ', adesso') + '.'); }
+    if (!p && !l) o.push('Nessuno in questo momento.');
+  }
+  return o.length ? '<p class="gn"><b>Adesso su ' + S.sym + ' ' + S.tf + ':</b> ' + o.join(' ') + '</p>' : '';
+}
+function gFill(d) {
+  const g = GUIDE[+d.dataset.g];
+  d.querySelector('div').innerHTML = '<svg viewBox="0 0 220 90" role="img" aria-label="Disegno: ' + g.t + '">' + g.s + '</svg><p>' + g.c + '</p><b>Come si usa</b><ol>' + g.u.map(x => '<li>' + x + '</li>').join('') + '</ol><p><b>Attenzione:</b> ' + g.a + '</p>' + gNow(g) + gStat(g.n) +
+    (g.k ? '<button>Mostra solo questo sul grafico</button>' : '<p class="gx">Solo spiegazione: non è disegnato sul grafico.</p>');
+  const b = d.querySelector('button'); if (b) b.onclick = () => gShow(g);
+}
+function pfamSync() { document.querySelectorAll('#pfam input').forEach(cb => { cb.checked = !!PSH[cb.dataset.f]; }); renderPat(); }
+function gShow(g) {                                                 // temporaneo: i pulsanti Vista rimettono le impostazioni salvate
+  SHOW = {}; for (const k in DEF_SHOW) SHOW[k] = g.k.includes(k) || k === 'tab' ? 1 : 0;
+  if (g.f) { PSH = {}; for (const f in FAMS) PSH[f] = f === g.f ? 1 : 0; }
+  syncTog(); document.querySelectorAll('#tog button').forEach(b => b.classList.remove('on')); applyShow(); pfamSync();
+  const n = S.C.length; chM.timeScale().setVisibleLogicalRange({from: n - (MOB ? 90 : 150), to: n + (MOB ? 5 : 10)});
+  $('guide').close(); window.scrollTo(0, MOB ? $('wrapMain').offsetTop - 8 : 0);
+}
+$('glist').innerHTML = GUIDE.map((g, i) => '<details data-g="' + i + '"><summary>' + g.t + (g.k ? ' <i>sul grafico</i>' : '') + '</summary><div></div></details>').join('');
+document.querySelectorAll('#glist details').forEach(d => d.ontoggle = () => { if (d.open) gFill(d); });
+$('gopen').onclick = () => { document.querySelectorAll('#glist details[open]').forEach(gFill); $('guide').showModal(); };
+$('gclose').onclick = () => $('guide').close();
+$('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); };
 
 function applyShow() {
   for (const s of [vwS, vwU, vwD]) s.applyOptions({visible: !!SHOW.vwap});
