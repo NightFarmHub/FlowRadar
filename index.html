@@ -42,9 +42,12 @@ details{margin:12px 0;color:#9aa0ae;font-size:12px;line-height:1.5}summary{curso
 .gh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#151a25;padding:10px 14px;border-bottom:1px solid #232937}.gh b{color:#fff;font-size:15px}
 #gbody{padding:4px 14px 18px;font-size:14px;line-height:1.5}#glist details{margin:0;border-bottom:1px solid #232937;font-size:14px;color:#c9ccd6}#glist summary{padding:11px 2px;color:#fff;font-weight:600}#glist summary i{font-style:normal;font-weight:400;font-size:11px;color:#26a69a;margin-left:6px}
 #glist details>div{padding:0 2px 14px}#glist svg{display:block;width:100%;max-width:440px;background:#0f131c;border-radius:8px;margin:2px 0 8px;padding:6px}#glist ol{margin:4px 0 8px;padding-left:20px}#glist li{margin:3px 0}#glist p{margin:6px 0}
-.gn,.gs{background:#1a2030;border-radius:6px;padding:7px 10px}.gx{color:#8a90a0}
+.gsec{margin:16px 0 2px;color:#ffd54f;font-size:13px;text-transform:uppercase;letter-spacing:.5px}.gn,.gs{background:#1a2030;border-radius:6px;padding:7px 10px}.gx{color:#8a90a0}
 #wake{display:none}
+#sufam{font-size:12px;color:#8a90a0;line-height:1.9}#sufam label{cursor:pointer;white-space:nowrap;margin-right:6px}#sufam input{vertical-align:middle;margin:0 3px 0 0}
+.ck{margin:4px 0;padding-left:16px}.ck li{list-style:none;position:relative;font-size:12px}.ck li:before{position:absolute;left:-15px;font-weight:700}.ck li.y:before{content:"\2713";color:#26a69a}.ck li.n:before{content:"\2717";color:#ef5350}.ck li.n{color:#8a90a0}#setups small,#inst small{color:#8a90a0}
 @media (max-width:900px){
+#sufam label{display:inline-block;padding:5px 0}
 html,body{height:auto}body{padding-bottom:env(safe-area-inset-bottom)}
 header{gap:8px;padding:7px 10px}header b{font-size:15px}header select,header input{font-size:16px}#symc{width:130px}
 button{min-height:36px;min-width:42px}#tfs{display:flex;gap:6px}#tfs button{flex:1}#status{margin-left:0;width:100%}#wake.ok{display:inline}
@@ -61,7 +64,7 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
 <body>
 <header>
   <b>FlowRadar</b>
-  <select id="sym"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XAUUSDT</option></select>
+  <select id="sym"><optgroup label="Crypto e oro"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XAUUSDT</option></optgroup><optgroup label="Azioni USA (futures perpetui Binance)"><option value="SPYUSDT">S&P 500 (SPY)</option><option value="QQQUSDT">Nasdaq 100 (QQQ)</option><option value="NVDAUSDT">Nvidia</option><option value="TSLAUSDT">Tesla</option><option value="AAPLUSDT">Apple</option><option value="METAUSDT">Meta</option><option value="MSFTUSDT">Microsoft</option><option value="GOOGLUSDT">Google</option><option value="AMZNUSDT">Amazon</option><option value="AMDUSDT">AMD</option><option value="AVGOUSDT">Broadcom</option><option value="MUUSDT">Micron</option><option value="PLTRUSDT">Palantir</option><option value="ORCLUSDT">Oracle</option><option value="INTCUSDT">Intel</option><option value="COINUSDT">Coinbase</option><option value="MSTRUSDT">Strategy (MSTR)</option></optgroup></select>
   <input id="symc" placeholder="altra coppia + Invio" size="15">
   <span id="tfs"><button data-tf="5m">5m</button> <button data-tf="15m">15m</button> <button data-tf="30m">30m</button> <button data-tf="1h">1h</button></span>
   <button id="gopen">Guida strategie</button>
@@ -72,7 +75,8 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
 </header>
 <main>
   <div id="left">
-    <div id="tog"><span>Vista: <button data-v="flusso">Flusso</button> <button data-v="livelli">Livelli</button> <button data-v="pattern">Pattern</button> <button data-v="tutto">Tutto</button></span>
+    <div id="tog"><span>Vista: <button data-v="setup">Setup</button> <button data-v="flusso">Flusso</button> <button data-v="livelli">Livelli</button> <button data-v="pattern">Pattern</button> <button data-v="tutto">Tutto</button></span>
+      <label><input type="checkbox" data-k="su"><b>Setup e ingressi</b></label>
       <label><input type="checkbox" data-k="fp">Footprint</label>
       <label><input type="checkbox" data-k="heat">Calore book</label>
       <label><input type="checkbox" data-k="tab">Tabella</label>
@@ -97,6 +101,8 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
     <div id="cOI"></div>
   </div>
   <aside>
+    <details open><summary><h3>Setup: ingressi con conferme</h3></summary><div id="setups"></div></details>
+    <details open><summary><h3>Grandi operatori</h3></summary><div id="inst"><div class="r t0">Carico...</div></div></details>
     <h3>Forza del movimento</h3>
     <div id="force"></div>
     <details open><summary><h3>Pattern</h3></summary>
@@ -113,7 +119,7 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
       <p>"Ass." = assorbimento: tanto volume aggressivo da una parte ma il prezzo non si muove, perche' qualcuno con ordini limite grandi assorbe tutto. Pallino sotto la candela = venditori assorbiti (qualcuno compra), sopra = compratori assorbiti.</p>
       <p><b>Footprint</b> (vista Flusso, o zoomando): ogni riga dentro la candela e' un prezzo. Verde = li' hanno comprato di piu', rosso = venduto di piu', piu' acceso = piu' soldi. Riquadro bianco = prezzo con piu' scambi. Numeri: venduto x comprato. Bordo acceso = una parte era almeno 3 volte l'altra. "stima" = ricostruito dalle candele da 1 minuto; senza scritta = scambi reali. Usa solo i futures.</p>
       <p><b>Calore book</b>: gli ordini limite in attesa a ogni prezzo, dal viola (pochi) al giallo (tanti). Si registra solo mentre la pagina e' aperta e resta salvato 36 ore; le zone lontane dal prezzo si riempiono col tempo. A destra "Book adesso": verde = in acquisto, rosso = in vendita.</p>
-      <p><b>Esaurimento</b>: nuovo massimo o minimo dove quasi nessuno scambia piu'. <b>Forza finita</b>: il prezzo si muove ma la spinta aggressiva e' scesa sotto il 20% del suo massimo. Nella prova storica nessuna etichetta prevede l'inversione meglio del caso: servono a capire cosa succede, non a entrare.</p>
+      <p><b>Esaurimento</b>: nuovo massimo o minimo dove quasi nessuno scambia piu'. <b>Forza finita</b>: il prezzo si muove ma la spinta aggressiva e' scesa sotto il 20% del suo massimo. Nella prova storica nessuna etichetta ha dato un risultato medio positivo dopo i costi: servono a capire cosa succede, non a entrare.</p>
       <p><b style="color:#42a5f5">VWAP</b> (linea blu): prezzo medio pagato oggi pesato sui volumi, quello che guardano i fondi. Sopra = chi ha comprato oggi e' in guadagno; le linee tratteggiate sono +-1 deviazione (prezzo "tirato").</p>
       <p><b>Profilo volumi</b> (istogramma a sinistra): quanto si e' scambiato a ogni prezzo nella parte di grafico che vedi. <b style="color:#ffd54f">POC</b> = prezzo con piu' scambi (calamita); le linee sottili delimitano la zona dove e' passato il 70% dei volumi.</p>
       <p><b>Liquidazioni stimate</b> (fasce gialle sotto e viola sopra): quando l'open interest sale, nuove posizioni a leva entrano a quel prezzo. Stimiamo dove verrebbero liquidate con leva 25x, 50x e 100x. Piu' la fascia e' accesa piu' soldi ci sono: il prezzo tende ad andare a prenderle. Spariscono quando il prezzo le tocca.</p>
@@ -121,19 +127,19 @@ aside{width:auto;border-left:0;border-top:1px solid #232937;padding:6px 12px}#pf
       <p><b>Divergenze CVD</b> (linea tratteggiata tra due massimi o minimi): il prezzo fa un nuovo estremo ma gli ordini aggressivi no, quindi il movimento perde benzina.</p>
       <p><b>Delta sotto candele</b>: compare quando zoomi. E' il saldo compratori-venditori aggressivi di ogni candela.</p>
       <p><b>Pattern</b>: linea tratteggiata e "?" = in formazione, linea piena = confermato. BOS = il prezzo rompe l'ultimo massimo/minimo e il trend continua; CHoCH = lo rompe al contrario, possibile cambio. FVG = vuoto lasciato da una spinta veloce.</p>
-      <p>La percentuale accanto viene da una prova su circa 409.000 candele (BTC, ETH, SOL, XAU) con stop e obiettivo alla stessa distanza, senza commissioni. Quasi tutti i pattern vincono quanto entrare a caso: usali per leggere il grafico, non come segnale. Per questo non contano nella Bilancia del flusso.</p>
+      <p>La percentuale accanto viene da una prova su circa 409.000 candele (BTC, ETH, SOL, XAU) con stop e obiettivo alla stessa distanza, senza commissioni. Quasi tutti i pattern hanno un risultato medio vicino a zero prima dei costi (e negativo dopo): usali per leggere il grafico, non come segnale. Per questo non contano nella Bilancia del flusso.</p>
       <p>Volumi e delta = futures + spot Binance insieme. Ordini grandi e liquidazioni si vedono dal momento in cui apri la pagina (restano salvati 48 ore).</p>
     </details>
   </aside>
 </main>
 <dialog id="guide"><div class="gh"><b>Guida alle strategie</b><button id="gclose">Chiudi</button></div><div id="gbody">
-  <p>Le strategie del video, spiegate semplici. Dove vedi <span style="color:#26a69a">sul grafico</span> FlowRadar le disegna da solo. La prova storica dice quante volte hanno funzionato davvero: quasi sempre come entrare a caso, quindi usale per capire il mercato, non come segnale.</p>
+  <p>Le strategie del video, spiegate semplici. Dove vedi <span style="color:#26a69a">sul grafico</span> FlowRadar le disegna da solo. In cima trovi le strategie di Andrea Cimi e degli studi pubblicati, con la prova sui dati: quanto rende in media ogni operazione dopo i costi, il profit factor (guadagni diviso perdite) e se regge in entrambe le met&agrave; del periodo. Sotto, i concetti del video.</p>
   <div id="glist"></div></div></dialog>
 <script>
 'use strict';
 const LC = LightweightCharts, F = 'https://fapi.binance.com', SP = 'https://api.binance.com';
 const TFMS = {'5m': 300000, '15m': 900000, '30m': 1800000, '1h': 3600000};
-const DEF_THR = {BTCUSDT: 200000, ETHUSDT: 100000, SOLUSDT: 50000, XAUUSDT: 50000};
+const DEF_THR = {BTCUSDT: 200000, ETHUSDT: 100000, SOLUSDT: 50000, XAUUSDT: 50000, SPYUSDT: 50000, QQQUSDT: 50000, NVDAUSDT: 30000, TSLAUSDT: 30000};
 const TZ = -new Date().getTimezoneOffset() * 60;            // il grafico mostra l'ora italiana
 const $ = id => document.getElementById(id);
 const T = ms => ms / 1000 + TZ;
@@ -168,7 +174,7 @@ const vwo = {priceLineVisible: false, lastValueVisible: false, crosshairMarkerVi
 const vwS = chM.addLineSeries({...vwo, color: '#42a5f5', lineWidth: 2, lastValueVisible: true, title: 'VWAP'});
 const vwU = chM.addLineSeries({...vwo, color: 'rgba(66,165,245,.45)', lineWidth: 1, lineStyle: 2});
 const vwD = chM.addLineSeries({...vwo, color: 'rgba(66,165,245,.45)', lineWidth: 1, lineStyle: 2});
-const DEF_SHOW = {fibl: 0, fp: 1, heat: 1, tab: 1, sig: 1, vwap: 1, prof: 1, liq: 1, lev: 1, sess: 1, div: 1, pat: 1, trap: 1, bub: 1, walls: 1, dnum: 1};
+const DEF_SHOW = {su: 1, fibl: 0, fp: 1, heat: 1, tab: 1, sig: 1, vwap: 1, prof: 1, liq: 1, lev: 1, sess: 1, div: 1, pat: 1, trap: 1, bub: 1, walls: 1, dnum: 1};
 let SHOW; try { SHOW = {...DEF_SHOW, ...JSON.parse(localStorage.fr_show || '{}')}; } catch (e) { SHOW = {...DEF_SHOW}; }
 chM.timeScale().subscribeVisibleLogicalRangeChange(r => { if (!r) return; chD.timeScale().setVisibleLogicalRange(r); chO.timeScale().setVisibleLogicalRange(r); });
 
@@ -182,7 +188,7 @@ const obar = c => { const o = S.oi.get(c.t); return o == null ? {time: T(c.t)} :
 // VWAP giornaliero (si azzera alle 00:00 UTC) con bande +-1 deviazione
 const DAY = 86400000;
 function vwCalc(c) {
-  const p = S.C[c.i - 1], same = p && Math.floor(p.t / DAY) === Math.floor(c.t / DAY), v = vol(c), tp = (c.h + c.l + c.c) / 3;
+  const p = S.C[c.i - 1], same = p && dayKey(p.t) === dayKey(c.t), v = vol(c), tp = (c.h + c.l + c.c) / 3;
   c.ap = (same ? p.ap : 0) + tp * v; c.av = (same ? p.av : 0) + v; c.aq = (same ? p.aq : 0) + tp * tp * v; c.dayStart = !same; c.cd = (same ? p.cd : 0) + dUsd(c);
   c.vw = c.av ? c.ap / c.av : null; c.sd = c.av ? Math.sqrt(Math.max(0, c.aq / c.av - c.vw * c.vw)) : 0;
 }
@@ -227,6 +233,7 @@ function profile(i0, i1, nb) {
 let lvLines = [];
 function levels() {
   for (const l of lvLines) cs.removePriceLine(l); lvLines = [];
+  if (isStk()) return levelsStk();
   const n = S.C.length; if (!n) return;
   const today = Math.floor(S.C[n - 1].t / DAY) * DAY; S.lvDay = today;
   let i0 = -1, i1 = -1, it = -1;
@@ -335,9 +342,9 @@ async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error
 
 async function load() {
   heatSave(); const g = ++S.gen; closeWs(); bookReset(); S.heat = null; S.depth = null; S.hk = 0;
-  Object.assign(S, {C: [], idx: new Map(), traps: [], abs: [], walls: {b: [], a: []}, wmap: {b: new Map(), a: new Map()}, oi: new Map(),
+  Object.assign(S, {k5: null, nz: null, setups: null, C: [], idx: new Map(), traps: [], abs: [], walls: {b: [], a: []}, wmap: {b: new Map(), a: new Map()}, oi: new Map(),
     fund: null, pendSpot: new Map(), pt: {f: null, s: null}, feed: [], live: false, last: 0, liq: [], divs: null, pat: null, sig: [], lv: null, lvDay: 0});
-  S.thr = +localStorage['fr_thr_' + S.sym] || DEF_THR[S.sym] || 100000; $('thr').value = S.thr;
+  S.thr = +localStorage['fr_thr_' + S.sym] || DEF_THR[S.sym] || (isStk() ? 20000 : 100000); $('thr').value = S.thr;
   $('sym').value = [...$('sym').options].some(o => o.value === S.sym) ? S.sym : '';
   document.querySelectorAll('#tfs button').forEach(b => b.classList.toggle('on', b.dataset.tf === S.tf));
   renderFeed(); $('read').innerHTML = '<div class="r">Carico ' + S.sym + ' ' + S.tf + '...</div>';
@@ -357,7 +364,7 @@ async function load() {
   loadEv();
   for (const c of S.C) if (c.closed) { updTraps(c); detect(c.i); }
   S.live = true;
-  setAll(); levels(); runPatterns();
+  setAll(); levels(); runPatterns(); S.setups = null; S.dsig = null; S.dd = null; runSetups(false); loadK5(g); loadDaily(g); renderInst();
   fpLoad(g); heatLoad(); zoomView();
   connect(g);
   loadOI(g); pollMisc(g);
@@ -451,7 +458,8 @@ function closeCandle(c) {
   setTimeout(() => {
     if (g !== S.gen) return;
     updTraps(c); detect(c.i); liqHit(c); liqAdd(c); findDivs(); setMarkers(); runPatterns(); cfp(c); runSig(true);
-    if (Math.floor(S.C[S.C.length - 1].t / DAY) * DAY !== S.lvDay) levels();   // nuovo giorno: aggiorna i livelli di ieri
+    if (Math.floor(S.C[S.C.length - 1].t / DAY) * DAY !== S.lvDay) levels();
+    runSetups(true);   // nuovo giorno: aggiorna i livelli di ieri
   }, 2000);   // aspetta l'ultimo volume spot
 }
 function onTrade(d, src) {
@@ -696,6 +704,7 @@ function draw() {
     x.fillStyle = '#e0e3eb'; x.textAlign = 'right'; x.fillText(fmtUsd(wl.usd), pw - len - 4, y + 3); x.textAlign = 'left';
   }
   if (foot) drawExt(x, X, Y, i0, i1, pw);
+  drawSetups(x, X, Y, i0, i1, pw); drawDaily(x, X, Y, pw);
   drawTags(x, X, Y, i0, i1, bs, pw, ph);
   drawTable(x, X, i0, i1, bs, pw, ph);
   x.restore();
@@ -1201,8 +1210,333 @@ function drawExt(x, X, Y, i0, i1, pw) {                           // massimo e m
     x.strokeStyle = '#e0e3eb'; x.lineWidth = 1; x.beginPath(); x.arc(xc, y, 3, 0, 6.2832); x.stroke(); x.fillStyle = 'rgba(40,46,60,.95)'; x.fillRect(l, y - 8, w, 15); x.fillStyle = '#e0e3eb'; x.fillText(s, l + 4, y + 3.5); }
 }
 
+
+// ---------------------------------------------------------------- Setup con ingresso, stop e obiettivo (regole di Andrea Cimi e studi pubblicati)
+// Tutti guardano solo candele chiuse. BST = prova storica (btstats.json): media netta per operazione, profit factor, operazioni.
+const BST = {"sr_s5":{"n":9118,"avg":-0.006,"pf":0.88,"win":42,"dd":56.7,"bin":-0.076,"ok":false,"nm":"Cimi: stop run azioni, candele 5m (Binance)"},"sr_s15":{"n":1653,"avg":-0.0094,"pf":0.87,"win":41,"dd":24.9,"bin":-0.0794,"ok":false,"nm":"Cimi: stop run azioni, candele 15m (Binance)"},"sr_c5":{"n":1711,"avg":-0.0687,"pf":0.41,"win":27,"dd":117.8,"bin":-0.0687,"ok":false,"nm":"Cimi: stop run crypto e oro, candele 5m"},"sr_c15":{"n":179,"avg":-0.077,"pf":0.45,"win":23,"dd":14.9,"bin":-0.077,"ok":false,"nm":"Cimi: stop run crypto e oro, candele 15m"},"vd_s":{"n":821,"avg":0.0196,"pf":1.11,"win":40,"dd":9.2,"bin":-0.0504,"ok":true,"nm":"Cimi: VWAP 2 dev + div. CVD + iniziativa (Binance)"},"vaf_s":{"n":408,"avg":-0.0003,"pf":1,"win":25,"dd":14.7,"bin":-0.0703,"ok":false,"nm":"Cimi: falsa rottura area di valore (Binance)"},"vat_s":{"n":315,"avg":0.0651,"pf":1.18,"win":42,"dd":18.1,"bin":-0.0049,"ok":false,"nm":"Cimi: rottura vera area di valore (Binance)"},"orb_s":{"n":3026,"avg":0.0334,"pf":1.11,"win":16,"dd":87.7,"bin":-0.0366,"ok":true,"nm":"ORB 5m tutte (Binance)"},"orbx_s":{"n":304,"avg":0.1261,"pf":1.43,"win":17,"dd":10,"bin":0.0561,"ok":true,"nm":"ORB 5m solo volume insolito x2 (Binance)"},"nz_s":{"n":1708,"avg":0.0405,"pf":1.08,"win":40,"dd":64.4,"bin":-0.0295,"ok":true,"nm":"Noise area + VWAP tutte (Binance)"}};
+const SETUPS = {
+  sr: {n: 'Stop run', src: 'Andrea Cimi', k: 'stoprun', d: 'Il prezzo sfonda un massimo o minimo importante con un volume molto più alto del solito e quasi solo ordini a mercato da una parte: sono stop che scattano. Finiti quelli, il prezzo tende a tornare indietro.'},
+  vd: {n: 'VWAP 2σ + divergenza CVD', src: 'Andrea Cimi', k: 'vwapdiv', d: 'Il prezzo arriva sulla seconda deviazione del VWAP, fa un nuovo estremo con meno ordini aggressivi del precedente, poi una candela forte nell’altra direzione. Obiettivo: il VWAP.'},
+  vaf: {n: 'Falsa rottura area di valore', src: 'Andrea Cimi', k: 'vaf', d: 'Esce dall’area di valore di ieri con poco volume e rientra con più volume: chi ha rotto resta intrappolato. Obiettivo: l’altro lato dell’area.'},
+  vat: {n: 'Rottura vera area di valore', src: 'Andrea Cimi', k: 'vat', d: 'Due chiusure fuori dall’area di valore di ieri con volume in crescita e sopra la media: il mercato accetta prezzi nuovi. Si segue la rottura.'},
+  orb: {n: 'Opening range breakout 5 minuti', src: 'Zarattini, Barbon, Aziz (2024)', k: 'orb', d: 'Prima candela da 5 minuti dopo l’apertura di Wall Street: si entra nella sua direzione, stop al 10% dell’escursione media giornaliera, uscita a fine giornata. Lo studio lo applica solo alle azioni con volume insolito.'},
+  rsi2: {n: 'RSI(2) Connors', src: '', k: 'rsi2', d: ''}, ibs: {n: 'IBS', src: '', k: 'ibs', d: ''}, tom: {n: 'Inizio mese', src: '', k: 'tom', d: ''},
+  nz: {n: 'Noise area + VWAP', src: 'Zarattini, Aziz, Barbon (2024)', k: 'noise', d: 'Ogni mezz’ora: se il prezzo esce dalla fascia di rumore normale della giornata (media dei 14 giorni prima) si segue il movimento, uscendo quando torna sotto la fascia o il VWAP.'}
+};
+const STK = new Set(['SPY', 'QQQ', 'NVDA', 'TSLA', 'AAPL', 'META', 'GOOGL', 'AMZN', 'MSFT', 'AMD', 'MU', 'AVGO', 'MSTR', 'COIN', 'PLTR', 'ORCL', 'INTC', 'HOOD', 'CRCL', 'TSM', 'NFLX', 'JPM', 'TQQQ', 'SOXL', 'SNDK', 'MRVL', 'QCOM', 'UBER', 'DIS', 'WMT', 'BABA', 'SQQQ', 'SOXS']);
+const isStk = () => STK.has(S.sym.replace(/USDT$/, ''));
+const NYF = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'});
+const nyOf = t => { const p = {}; for (const x of NYF.formatToParts(t)) p[x.type] = x.value; return {day: p.year + p.month + p.day, m: +p.hour * 60 + +p.minute}; };
+const NYH = new Set(['20260101', '20260119', '20260216', '20260403', '20260525', '20260619', '20260703', '20260907', '20261126', '20261225', '20270101', '20270118', '20270215', '20270326', '20270531', '20270618', '20270705', '20270906', '20271125', '20271224']);   // borsa USA chiusa
+const isBizDay = day => new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6))).getUTCDay() % 6 !== 0 && !NYH.has(day);
+const inRTH = t => { const z = nyOf(t); return z.m >= 570 && z.m < 960 && isBizDay(z.day); };
+const dayKey = t => isStk() ? nyOf(t - 570 * 60000).day : Math.floor(t / DAY);      // azioni: la giornata parte alle 9:30 di New York
+function bstat(k) {
+  const m = {stoprun: 'sr', vwapdiv: 'vd', vaf: 'vaf', vat: 'vat', orb: 'orb', noise: 'nz'}[k] || k, stk = isStk();
+  const one = key => { const x = BST[key]; if (!x) return 'non ancora misurato';
+    return x.nm.replace(/^Cimi: /, '') + ': ' + x.n + ' operazioni, ' + x.win + '% chiuse in utile, media ' + (x.avg >= 0 ? '+' : '') + x.avg.toFixed(3) + '% a operazione dopo i costi, profit factor ' + x.pf.toFixed(2) +
+      (x.ok ? ' - <b style="color:#26a69a">positiva e stabile in entrambe le metà</b>' : x.avg > 0 ? ' - positiva ma non stabile' : ' - <b style="color:#ef5350">in perdita</b>') + (x.nm.includes('crypto') ? '' : '. Costi usati: 0,01% (broker azioni); con i costi dei futures Binance (0,08%) la media diventa ' + (x.bin >= 0 ? '+' : '') + x.bin.toFixed(3) + '%'); };
+  if (m === 'sr') return one('sr_' + (stk ? 's' : 'c') + (S.tf === '5m' ? 5 : 15));
+  return one(m + '_s') + (m === 'orb' ? '<br>' + one('orbx_s') : '') + (stk ? '' : ' (misurata sulle azioni USA)');
+}
+
+// ---- setup sulle candele del grafico
+function findSetups() {
+  const C = S.C, n = C.length, out = []; if (n < 60) return out;
+  const from = Math.max(25, n - 300), SR = sessRanges(), VA = new Map();
+  for (let q = 1; q < SR.length; q++) { const p = SR[q - 1]; if (p.i1 - p.i0 < 3) continue; const pr = profile(p.i0, p.i1, 80); if (pr) for (let i = SR[q].i0; i <= SR[q].i1; i++) VA.set(i, pr); }
+  for (let i = from; i < n; i++) C[i].lvv = VA.get(i) || null;
+  for (let i = from; i < n; i++) {
+    const x = C[i]; if (!x.closed) break;
+    let hi = -Infinity, lo = Infinity, av = 0; for (let k = i - 24; k < i; k++) { hi = Math.max(hi, C[k].h); lo = Math.min(lo, C[k].l); }
+    for (let k = i - 20; k < i; k++) av += vol(C[k]) / 20;
+    const v = vol(x), d = dlt(x);
+    // stop run
+    if (v >= 3 * av && v > 0) {
+      let dir = 0; if (x.h > hi && d >= v / 3 && x.c > x.o) dir = -1; if (x.l < lo && d <= -v / 3 && x.c < x.o) dir = 1;
+      if (dir) out.push({k: 'sr', i, dir, e: x.c, stop: dir === -1 ? x.h * 1.0002 : x.l * 0.9998, tgt: x.o,
+        ok: [['Sfonda il ' + (dir === -1 ? 'massimo' : 'minimo') + ' delle ultime 24 candele (' + fp(dir === -1 ? hi : lo) + ')', 1], ['Volume ' + (v / av).toFixed(1) + ' volte la media (serve 3)', 1], ['Ordini a mercato da una parte: ' + Math.abs(100 * d / v).toFixed(0) + '% (serve 33%)', 1],
+          ['Orario a bassa liquidità (Cimi lo usa solo lì)', isStk() ? !inRTH(x.t) : nyOf(x.t).m < 570 || nyOf(x.t).m >= 960]]});
+    }
+    // VWAP 2 deviazioni + divergenza CVD + iniziativa
+    const p = C[i - 1]; if (p && p.sd && !p.dayStart) for (const dir of [-1, 1]) {
+      const ext = dir === -1 ? Math.max(p.h, C[i - 2].h) : Math.min(p.l, C[i - 2].l);
+      if (dir === -1 ? ext < p.vw + 2 * p.sd : ext > p.vw - 2 * p.sd) continue;
+      let pj = -1; for (let j = i - 3; j >= i - 24; j--) { if (C[j].dayStart) break; if (dir === -1 ? C[j].h >= ext - 0.25 * p.sd && C[j].h < ext : C[j].l <= ext + 0.25 * p.sd && C[j].l > ext) { pj = j; break; } }
+      if (pj < 0 || (dir === -1 ? p.cvd >= C[pj].cvd : p.cvd <= C[pj].cvd)) continue;
+      if (!(dir * d >= v / 3 && dir * (x.c - x.o) > 0) || dir * (p.vw - x.c) <= 0) continue;
+      out.push({k: 'vd', i, dir, e: x.c, stop: ext + (dir === -1 ? 0.1 : -0.1) * p.sd, tgt: p.vw,
+        ok: [['Estremo oltre la 2ª deviazione del VWAP', 1], ['CVD più ' + (dir === -1 ? 'basso' : 'alto') + ' dell’estremo precedente (divergenza)', 1], ['Candela di iniziativa: ' + Math.abs(100 * d / v).toFixed(0) + '% ordini a mercato verso ' + (dir === -1 ? 'il basso' : 'l’alto'), 1]]});
+    }
+    // area di valore di ieri
+    const L = x.lvv; if (L && i >= 8 && (!isStk() || inRTH(x.t))) for (const dir of [1, -1]) {
+      const lvl = dir === 1 ? L.vah : L.val, out_ = c => dir * (c.c - lvl) > 0, o = C[i - 1], av6 = (() => { let s = 0; for (let k = i - 7; k < i - 1; k++) s += vol(C[k]); return s / 6; })();
+      if (out_(o) && !out_(x) && !out_(C[i - 2]) && vol(o) < av6 && v > vol(o)) out.push({k: 'vaf', i, dir: -dir, e: x.c, stop: dir === 1 ? o.h : o.l, tgt: dir === 1 ? L.val : L.vah,
+        ok: [['Fuori dall’area di valore (' + fp(L.val) + '-' + fp(L.vah) + ') con volume sotto la media', 1], ['Rientra con più volume della candela fuori', 1]]});
+      if (out_(o) && out_(x) && !out_(C[i - 2]) && v > vol(o) && vol(o) > av6) { const stop = dir === 1 ? Math.min(o.l, lvl) : Math.max(o.h, lvl); out.push({k: 'vat', i, dir, e: x.c, stop, tgt: x.c + dir * 2 * Math.abs(x.c - stop),
+        ok: [['Due chiusure fuori dall’area di valore', 1], ['Volume in crescita e sopra la media', 1]]}); }
+    }
+  }
+  // opening range breakout e noise area: solo azioni, dalle candele da 5 minuti
+  if (isStk() && S.k5 && S.k5.length) out.push(...sessionSetups());
+  return out.filter((s, j, a) => !a.slice(0, j).some(q => q.k === s.k && Math.abs(q.i - s.i) < 3));
+}
+function sessionSetups() {
+  const K = S.k5, days = new Map(); for (const b of K) { if (!inRTH(b.t)) continue; const z = nyOf(b.t); let d = days.get(z.day); if (!d) days.set(z.day, d = []); d.push(b); }
+  const D = [...days.entries()].map(([day, b]) => ({day, b})), out = [], tf = TFMS[S.tf];
+  const at = t => { const c = S.idx.get(Math.floor(t / tf) * tf); return c ? c.i : -1; };
+  for (let di = Math.max(14, D.length - 3); di < D.length; di++) {
+    const b = D[di].b; if (b.length < 2 || nyOf(b[0].t).m !== 570) continue;
+    const prev = D.slice(di - 14, di), atr = prev.reduce((s, d) => s + Math.max(...d.b.map(x => x.h)) - Math.min(...d.b.map(x => x.l)), 0) / 14;
+    const rv = b[0].v / (prev.reduce((s, d) => s + d.b[0].v, 0) / 14), or = b[0];
+    if (or.c !== or.o) { const dir = or.c > or.o ? 1 : -1, e = b[1].o, i = at(b[1].t);
+      if (i >= 0) out.push({k: 'orb', i, dir, e, stop: e - dir * 0.1 * atr, tgt: null, box: [or.t, or.h, or.l],
+        ok: [['Prima candela 9:30-9:35 ' + (dir === 1 ? 'verde' : 'rossa'), 1], ['Volume dei primi 5 minuti ' + rv.toFixed(1) + ' volte la media di 14 giorni (lo studio vuole azioni "in gioco")', rv >= 2], ['Uscita alle 16:00 di New York', 1]]}); }
+    // noise area
+    const pc = D[di - 1].b[D[di - 1].b.length - 1].c, op = b[0].o; let pv = 0, vv = 0, pos = 0;
+    const band = []; S.nz = {day: D[di].day, band};
+    for (let k = 0; k < b.length; k++) {
+      pv += b[k].c * b[k].v; vv += b[k].v; const vw = pv / vv;
+      const sg = prev.reduce((s, d) => s + Math.abs(d.b[Math.min(k, d.b.length - 1)].c / d.b[0].o - 1), 0) / 14, up = Math.max(op, pc) * (1 + sg), dn = Math.min(op, pc) * (1 - sg);
+      band.push([b[k].t, up, dn]);
+      if ((k + 1) % 6 || k === b.length - 1) continue;
+      const c = b[k].c;
+      if (pos === 1 && c < Math.max(up, vw)) pos = 0; if (pos === -1 && c > Math.min(dn, vw)) pos = 0;
+      if (!pos && (c > up || c < dn) && b[k + 1]) { pos = c > up ? 1 : -1; const i = at(b[k + 1].t);
+        if (i >= 0) out.push({k: 'nz', i, dir: pos, e: b[k + 1].o, stop: pos === 1 ? Math.max(up, vw) : Math.min(dn, vw), tgt: null,
+          ok: [['Chiusura delle ' + Math.floor((nyOf(b[k].t).m + 5) / 60) + ':' + String((nyOf(b[k].t).m + 5) % 60).padStart(2, '0') + ' fuori dalla fascia di rumore (' + fp(dn) + '-' + fp(up) + ')', 1], ['Uscita se torna sotto fascia o VWAP, comunque alle 16:00', 1]]}); }
+    }
+  }
+  return out;
+}
+async function loadK5(g) {                                         // 5 minuti, ultimi ~16 giorni (per azioni)
+  S.k5 = null; if (!isStk()) return;
+  try { let end = '', all = [];
+    for (let r = 0; r < 4; r++) { const k = await getJSON(F + '/fapi/v1/klines?symbol=' + S.sym + '&interval=5m&limit=1500' + end); if (g !== S.gen || !k.length) break; all = k.concat(all); end = '&endTime=' + (k[0][0] - 1); }
+    S.k5 = all.filter(x => x[6] < Date.now()).map(x => ({t: x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5]})); runSetups(false);
+  } catch (e) { }
+}
+setInterval(() => { if (isStk() && S.k5) { const n = nyOf(Date.now()).m; if (n >= 565 && n <= 965) loadK5(S.gen); } }, 300000);
+
+// ---- stato, avvisi e pannello
+function runSetups(tell) {
+  const old = new Set((S.setups || []).map(s => s.k + s.i)), C = S.C;
+  S.setups = findSetups();
+  for (const s of S.setups) {                                       // esito: obiettivo, stop o in corso
+    s.res = null;
+    for (let j = s.i + 1; j < C.length && C[j].closed; j++) { const c = C[j];
+      if (s.dir === 1 ? c.l <= s.stop : c.h >= s.stop) { s.res = 'stop'; s.end = j; break; }
+      if (s.tgt != null && (s.dir === 1 ? c.h >= s.tgt : c.l <= s.tgt)) { s.res = 'obiettivo'; s.end = j; break; }
+      if (dayKey(c.t) !== dayKey(C[s.i].t) && (s.k === 'orb' || s.k === 'nz')) { s.res = 'chiuso a fine giornata'; s.end = j - 1; break; } }
+  }
+  if (tell && S.live) for (const s of S.setups) if (!old.has(s.k + s.i) && s.i >= C.length - 2)
+    say('Setup ' + SETUPS[s.k].n + (s.dir === 1 ? ' LONG' : ' SHORT') + ' a ' + fp(s.e) + ', stop ' + fp(s.stop) + (s.tgt != null ? ', obiettivo ' + fp(s.tgt) : '') + ' - ' + bstat(SETUPS[s.k].k), s.dir, true);
+  renderSetups();
+}
+function renderSetups() {
+  const C = S.C, L = (S.setups || []).filter(s => PSU[s.k]).slice(-6).reverse();
+  let h = '<div id="sufam">' + Object.keys(SETUPS).filter(k => isStk() || !['orb', 'nz', 'rsi2', 'ibs', 'tom'].includes(k)).map(k => '<label><input type="checkbox" data-s="' + k + '"' + (PSU[k] ? ' checked' : '') + '>' + SETUPS[k].n + '</label>').join(' ') + '</div>';
+  h += dailyHtml();
+  if (!L.length) h += '<div class="r t0">Nessun setup nelle ultime ' + Math.min(300, C.length) + ' candele.</div>';
+  for (const s of L) {
+    const st = SETUPS[s.k], ago = C.length - 1 - s.i, risk = Math.abs(s.e - s.stop);
+    h += '<div class="r t' + s.dir + '"><b>' + st.n + (s.dir === 1 ? ' LONG' : ' SHORT') + '</b> ' + (ago ? ago + (ago === 1 ? ' candela fa' : ' candele fa') : 'adesso') +
+      (s.res ? ' — <b>' + s.res + '</b>' : ' — <b>in corso</b>') + '<br>Ingresso ' + fp(s.e) + ' · stop ' + fp(s.stop) + ' (' + (risk / s.e * 100).toFixed(2) + '%)' + (s.tgt != null ? ' · obiettivo ' + fp(s.tgt) : ' · uscita a fine giornata') +
+      '<ul class="ck">' + s.ok.map(o => '<li class="' + (o[1] ? 'y' : 'n') + '">' + o[0] + '</li>').join('') + '</ul><small>' + st.src + '. ' + bstat(st.k) + '</small></div>';
+  }
+  $('setups').innerHTML = h;
+  document.querySelectorAll('#sufam input').forEach(cb => cb.onchange = () => { PSU[cb.dataset.s] = cb.checked ? 1 : 0; localStorage.fr_su = JSON.stringify(PSU); renderSetups(); });
+}
+let PSU; try { PSU = {rsi2: 1, ibs: 1, tom: 1, sr: 1, vd: 1, vaf: 1, vat: 1, orb: 1, nz: 1, ...JSON.parse(localStorage.fr_su || '{}')}; } catch (e) { PSU = {rsi2: 1, ibs: 1, tom: 1, sr: 1, vd: 1, vaf: 1, vat: 1, orb: 1, nz: 1}; }
+function drawSetups(x, X, Y, i0, i1, pw) {
+  if (!SHOW.su || !S.setups) return;
+  const C = S.C, tf = TFMS[S.tf], XI = i => X(C[Math.min(C.length - 1, i)].t);
+  if (S.nz && isStk() && PSU.nz) {                                  // fascia di rumore di oggi
+    x.strokeStyle = 'rgba(171,71,188,.7)'; x.setLineDash([2, 3]);
+    for (const j of [1, 2]) { x.beginPath(); let st = 0; for (const q of S.nz.band) { const xx = X(Math.floor(q[0] / tf) * tf), yy = Y(q[j]); if (xx == null || yy == null) continue; st ? x.lineTo(xx, yy) : x.moveTo(xx, yy); st = 1; } x.stroke(); }
+    x.setLineDash([]);
+  }
+  for (const s of S.setups) {
+    if (!PSU[s.k] || s.i < i0 - 30 || s.i > i1) continue;
+    const xa = XI(s.i), xb = s.end != null ? XI(s.end) : pw, ye = Y(s.e), ys = Y(s.stop), yt = s.tgt != null ? Y(s.tgt) : null; if (xa == null || ye == null || ys == null) continue;
+    const xe = Math.min(pw, xb == null ? pw : xb + 4);
+    x.fillStyle = 'rgba(239,83,80,.10)'; x.fillRect(xa, Math.min(ye, ys), xe - xa, Math.abs(ys - ye));
+    if (yt != null) { x.fillStyle = 'rgba(38,166,154,.10)'; x.fillRect(xa, Math.min(ye, yt), xe - xa, Math.abs(yt - ye)); }
+    x.lineWidth = 1; x.setLineDash([4, 3]);
+    for (const [yy, col] of [[ye, '#e0e3eb'], [ys, '#ef5350'], [yt, '#26a69a']]) if (yy != null) { x.strokeStyle = col; x.beginPath(); x.moveTo(xa, yy); x.lineTo(xe, yy); x.stroke(); }
+    x.setLineDash([]);
+    if (s.box) { const bx = X(Math.floor(s.box[0] / tf) * tf), y1 = Y(s.box[1]), y2 = Y(s.box[2]); if (bx != null && y1 != null && y2 != null) { x.strokeStyle = '#ffd54f'; x.strokeRect(bx - 4, y1, Math.max(8, xa - bx), y2 - y1); } }
+    const col = s.dir === 1 ? '#26a69a' : '#ef5350', lab = (s.dir === 1 ? '▲ ' : '▼ ') + SETUPS[s.k].n + (s.res ? ' · ' + s.res : ''), w = x.measureText(lab).width + 8, ly = s.dir === 1 ? Math.max(ye, ys) + 4 : Math.min(ye, ys) - 18;
+    x.fillStyle = col; x.fillRect(Math.max(2, Math.min(pw - w - 2, xa - 4)), ly, w, 14); x.fillStyle = '#fff'; x.fillText(lab, Math.max(6, Math.min(pw - w + 2, xa)), ly + 10.5);
+  }
+}
+
+// ---------------------------------------------------------------- Grandi operatori: CFTC (settimanale) e FINRA fuori borsa (giornaliero)
+const NDXS = ['QQQ', 'NVDA', 'AAPL', 'MSFT', 'META', 'GOOGL', 'AMZN', 'AMD', 'AVGO', 'MU', 'TSLA', 'TQQQ', 'SQQQ', 'SOXL', 'SOXS', 'MRVL', 'INTC', 'ORCL', 'PLTR', 'CSCO', 'QCOM'];
+function cotOf(sym) {
+  const s = sym.replace(/USDT$/, '');
+  if (s === 'BTC') return {id: 'gpe5-46if', mk: 'BITCOIN - CHICAGO MERCANTILE EXCHANGE', nm: 'Bitcoin al CME', t: 'f'};
+  if (s === 'ETH') return {id: 'gpe5-46if', mk: 'ETHER CASH SETTLED - CHICAGO MERCANTILE EXCHANGE', nm: 'Ether al CME', t: 'f'};
+  if (s === 'XAU') return {id: '72hh-3qpy', mk: 'GOLD - COMMODITY EXCHANGE INC.', nm: 'oro al COMEX', t: 'c'};
+  if (s === 'XAG') return {id: '72hh-3qpy', mk: 'SILVER - COMMODITY EXCHANGE INC.', nm: 'argento al COMEX', t: 'c'};
+  if (!STK.has(s)) return null;
+  return NDXS.includes(s) ? {id: 'gpe5-46if', mk: 'NASDAQ-100 Consolidated - CHICAGO MERCANTILE EXCHANGE', nm: 'futures Nasdaq-100', t: 'f'}
+    : {id: 'gpe5-46if', mk: 'S&P 500 Consolidated - CHICAGO MERCANTILE EXCHANGE', nm: 'futures S&P 500', t: 'f'};
+}
+const INST = {}, FINT = new Map();
+async function loadInst(sym) {
+  if (INST[sym] && Date.now() - INST[sym].at < 3600e3) return INST[sym];
+  const o = {at: Date.now(), cot: null, fin: null}, c = cotOf(sym);
+  if (c) try {
+    const r = await getJSON('https://publicreporting.cftc.gov/resource/' + c.id + '.json?$where=' + encodeURIComponent("market_and_exchange_names='" + c.mk + "'") + '&$order=report_date_as_yyyy_mm_dd DESC&$limit=160');
+    const grp = c.t === 'f' ? [['Banche dealer', 'dealer_positions_long_all', 'dealer_positions_short_all', 'fanno da controparte ai clienti e si coprono'], ['Gestori (fondi pensione, ETF)', 'asset_mgr_positions_long', 'asset_mgr_positions_short', 'investono per mesi o anni'], ['Hedge fund (fondi a leva)', 'lev_money_positions_long', 'lev_money_positions_short', 'speculano a breve e medio termine']]
+      : [['Produttori e utilizzatori', 'prod_merc_positions_long', 'prod_merc_positions_short', 'miniere, raffinerie, gioiellerie: si coprono'], ['Banche swap', 'swap_positions_long_all', 'swap__positions_short_all', 'banche che coprono contratti con i clienti'], ['Hedge fund (managed money)', 'm_money_positions_long_all', 'm_money_positions_short_all', 'speculano sul prezzo']];
+    o.cot = {nm: c.nm, date: r[0].report_date_as_yyyy_mm_dd.slice(0, 10), rows: grp.map(([n, L, Sh, d]) => {
+      const net = x => (+x[L] - +x[Sh]) / +x.open_interest_all, now = net(r[0]), h = r.map(net);
+      return {n, d, now, ch: now - net(r[1]), pct: Math.round(100 * h.filter(x => x < now).length / h.length), lots: +r[0][L] - +r[0][Sh]};
+    })};
+  } catch (e) { }
+  if (STK.has(sym.replace(/USDT$/, ''))) {                         // FINRA: volumi fuori borsa (dark pool e internalizzatori) e quota short
+    const s = sym.replace(/USDT$/, ''), days = [];
+    for (let k = 1; days.length < 5 && k < 12; k++) { const d = new Date(Date.now() - k * 864e5); if (d.getUTCDay() % 6) days.push(d.toISOString().slice(0, 10).replace(/-/g, '')); }
+    const got = await Promise.all(days.map(async d => { try { if (!FINT.has(d)) FINT.set(d, fetch('https://cdn.finra.org/equity/regsho/daily/CNMSshvol' + d + '.txt').then(r => r.ok ? r.text() : ''));
+      const t = await FINT.get(d); if (!t) return null; const m = t.match(new RegExp('\\n' + d + '\\|' + s + '\\|([\\d.]+)\\|[\\d.]+\\|([\\d.]+)')); return m ? {d, sh: +m[1], tot: +m[2]} : null; } catch (e) { return null; } }));
+    o.fin = got.filter(Boolean);
+  }
+  return INST[sym] = o;
+}
+async function renderInst() {
+  const sym = S.sym, o = await loadInst(sym); if (sym !== S.sym) return;
+  let h = '';
+  if (o.cot) {
+    h += '<div class="r t0"><b>Posizioni sui ' + o.cot.nm + '</b> (CFTC, rilevate il ' + o.cot.date + ', pubblicate il venerdì)</div>';
+    for (const x of o.cot.rows) h += '<div class="r t' + (x.now > 0 ? 1 : -1) + '">' + x.n + ': <b>' + (x.now > 0 ? 'netti lunghi' : 'netti corti') + '</b> ' + Math.abs(x.lots).toLocaleString('it-IT') + ' contratti (' + Math.abs(x.now * 100).toFixed(0) + '% del totale), ' +
+      (Math.abs(x.ch) < 0.005 ? 'stabili' : x.ch > 0 ? 'in aumento sui lunghi' : 'in aumento sui corti') + ' rispetto alla settimana prima<br><small>' + x.d + '. Più lunghi che nel ' + x.pct + '% delle ultime 160 settimane.</small></div>';
+    h += '<div class="r t0"><small>Nella prova dal 2019 su S&P e Nasdaq, posizioni estreme non hanno anticipato le 4 settimane dopo: servono a sapere chi tiene cosa, non quando entrare.</small></div>';
+  }
+  if (o.fin && o.fin.length) {
+    const f = o.fin, sr = f.map(x => x.sh / x.tot * 100), av = f.reduce((s, x) => s + x.tot, 0) / f.length;
+    h += '<div class="r t0"><b>Fuori borsa (FINRA)</b>: ' + f.map((x, i) => x.d.slice(6) + '/' + x.d.slice(4, 6) + ' ' + (x.tot / 1e6).toFixed(1) + ' mln di azioni, short ' + sr[i].toFixed(0) + '%').join(' · ') +
+      '<br><small>Azioni scambiate fuori dalle borse (dark pool e grandi intermediari). La quota "short" comprende i market maker che vendono per servire chi compra: intorno al 50% è normale e non vuol dire che scommettono al ribasso. Conta il cambiamento: oggi ' + (f[0].tot > 1.5 * av ? 'molto sopra' : f[0].tot < 0.6 * av ? 'molto sotto' : 'in linea con') + ' la media dei giorni prima.</small></div>';
+  }
+  $('inst').innerHTML = h || '<div class="r t0">Per questo mercato non ci sono dati pubblici sui grandi operatori.</div>';
+}
+setInterval(renderInst, 600000);
+
+// ---------------------------------------------------------------- Strategie su piu' giorni (solo azioni): sedute 9:30-16:00 ricavate dalle candele da 30 minuti
+const DST = {"connors_idx":{"name":"RSI(2) Connors, SPY+QQQ","n":160,"win":70.625,"avg":0.5491031695407985,"pf":2.2761288700996922,"pf1":1.6633153393487334,"pf2":3.5137613044175797,"dd":11.356296113361154,"hold":3.4625,"perDay":0.1585857529359707,"from":"2017-10-26"},"connors_all":{"name":"RSI(2) Connors, 17 azioni","n":1092,"win":70.51282051282051,"avg":0.9415658812407937,"pf":1.8061698980654834,"pf1":1.7545804393805637,"pf2":1.8509824508432586,"dd":103.73493096301115,"hold":3.868131868131868,"perDay":0.24341617952531883,"from":"2017-10-10"},"connors5_idx":{"name":"RSI(2) < 5, SPY+QQQ","n":83,"win":77.10843373493977,"avg":0.6248133927518353,"pf":2.5957430037320903,"pf1":1.9823003500709253,"pf2":3.587437010451082,"dd":7.605438643061644,"hold":3.3012048192771086,"perDay":0.18926829050511798,"from":"2017-11-15"},"ibs_idx":{"name":"IBS < 0.2, SPY+QQQ","n":839,"win":55.899880810488675,"avg":0.19325783545617758,"pf":1.4183626568785412,"pf1":1.463004093914919,"pf2":1.3699666787752598,"dd":28.129740913801427,"hold":1,"perDay":0.19325783545617758,"from":"2017-10-23"},"ibs_all":{"name":"IBS < 0.2, 17 azioni","n":7750,"win":53.883870967741935,"avg":0.2741150825329338,"pf":1.2952929335680141,"pf1":1.303018621256317,"pf2":1.2890168857082653,"dd":227.99462114125754,"hold":1,"perDay":0.2741150825329338,"from":"2017-10-03"},"tom_idx":{"name":"Inizio mese, SPY+QQQ","n":220,"win":59.54545454545455,"avg":0.34307175468804796,"pf":1.47235052758574,"pf1":1.6790729777154383,"pf2":1.2893202795210237,"dd":21.824553641248272,"hold":3,"perDay":0.11435725156268266,"from":"2017-10-31"},"night_idx":{"name":"Solo notte (chiusura -> apertura), SPY+QQQ","n":4622,"win":54.54348766767633,"avg":0.02407919310160838,"pf":1.0925448374316986,"pf1":1.1222007891961627,"pf2":1.0630905763549605,"dd":64.87303934397869,"hold":1,"perDay":0.02407919310160838,"from":"2017-10-04"},"day_idx":{"name":"Solo giorno (apertura -> chiusura), SPY+QQQ","n":4622,"win":52.57464301168326,"avg":-0.001342000158646067,"pf":0.9962670960341755,"pf1":0.978618695599642,"pf2":1.0146299882739986,"dd":60.209198741368176,"hold":1,"perDay":-0.001342000158646067,"from":"2017-10-04"},"trend_idx":{"name":"Sopra media 200 giorni, SPY+QQQ","n":50,"win":30,"avg":4.886448525335881,"pf":4.653239235363007,"pf1":4.089385907514955,"pf2":5.492282591767201,"dd":25.600266119531625,"hold":74.66,"perDay":0.06544935072777767,"from":"2017-10-03"},"trend_all":{"name":"Sopra media 200 giorni, 17 azioni","n":567,"win":21.340388007054674,"avg":11.193592719249265,"pf":5.12745191315879,"pf1":3.749385886615193,"pf2":6.188053869797283,"dd":205.1814908535307,"hold":45.63139329805996,"perDay":0.24530464468033603,"from":"2017-10-03"},"connors_SPY":{"name":"RSI(2) Connors SPY","n":82,"win":73.17073170731707,"avg":0.5068215108150096,"pf":2.2665586675788245,"pf1":1.7088400726898112,"pf2":3.4250346376587366,"dd":7.170336895339123,"hold":3.341463414634146,"perDay":0.1516765105358788,"from":"2017-11-15"},"connors_QQQ":{"name":"RSI(2) Connors QQQ","n":78,"win":67.94871794871794,"avg":0.5935531184576531,"pf":2.284843738373632,"pf1":1.6211192674603132,"pf2":3.591717890610832,"dd":5.142839442733065,"hold":3.58974358974359,"perDay":0.16534694014177478,"from":"2017-10-26"}};
+const DSET = {
+  rsi2: {n: 'RSI(2) di Connors', st: ['connors_idx', 'connors_all'], src: 'L. Connors e C. Alvarez, Short Term Trading Strategies That Work (2008)'},
+  ibs: {n: 'IBS (chiusura vicino al minimo)', st: ['ibs_idx', 'ibs_all'], src: 'A. Pagonidis, The IBS Effect (2014)'},
+  tom: {n: 'Inizio mese', st: ['tom_idx'], src: 'McConnell e Xu, Financial Analysts Journal 2008'}
+};
+function dstat(k) {
+  const x = DST[k]; if (!x) return '';
+  return x.name + ': ' + x.n + ' operazioni in 10 anni, ' + Math.round(x.win) + '% in utile, media ' + (x.avg >= 0 ? '+' : '') + x.avg.toFixed(2) + '% a operazione dopo i costi, profit factor ' + x.pf.toFixed(2) + ' (prima metà ' + x.pf1.toFixed(2) + ', seconda ' + x.pf2.toFixed(2) + '), tenuta media ' + x.hold.toFixed(1) + ' giorni';
+}
+async function loadDaily(g) {
+  if (!isStk()) { S.dd = null; return; }
+  const key = 'fr_d2_' + S.sym; let old = []; try { old = JSON.parse(localStorage[key] || '[]'); } catch (e) { }
+  const need = old.length > 150 ? 2 : 12; let all = [], end = '';
+  try { for (let r = 0; r < need; r++) { const k = await getJSON(F + '/fapi/v1/klines?symbol=' + S.sym + '&interval=30m&limit=1500' + end); if (g !== S.gen) return; if (!k.length) break; all = k.concat(all); end = '&endTime=' + (k[0][0] - 1); if (k.length < 1500) break; } } catch (e) { }
+  if (g !== S.gen) return;
+  const m = new Map();
+  for (const x of all) { const t = x[0]; if (!inRTH(t)) continue; const z = nyOf(t); let d = m.get(z.day);
+    if (!d) m.set(z.day, d = {day: z.day, t, o: +x[1], h: +x[2], l: +x[3], c: +x[4], last: t, n: 0});
+    d.h = Math.max(d.h, +x[2]); d.l = Math.min(d.l, +x[3]); d.c = +x[4]; d.last = t; d.n++; }
+  let fresh = [...m.values()].sort((a, b) => a.t - b.t);
+  if (old.length && fresh.length > 1) fresh = fresh.slice(1);                 // la prima seduta scaricata puo' essere a meta'
+  const first = fresh.length ? fresh[0].day : '99999999';
+  const D = old.filter(d => d.day < first).concat(fresh);
+  const done = d => nyOf(d.last).m >= 930 && Date.now() > d.last + 1800000;
+  try { localStorage[key] = JSON.stringify(D.filter(done).slice(-320)); } catch (e) { }
+  S.dd = D; S.ddLive = D.length && !done(D[D.length - 1]);
+  dailyEval(); renderSetups();
+}
+setInterval(() => { if (isStk()) { const n = nyOf(Date.now()).m; if (n >= 560 && n <= 975) loadDaily(S.gen); } }, 600000);
+function dailyEval() {
+  const D = S.dd; S.dsig = null; if (!D || D.length < 30) return;
+  const n = D.length, C = D.map(d => d.c), k200 = Math.min(200, n - 1);
+  const sma = (i, k) => { if (i < k - 1) return null; let s = 0; for (let j = i - k + 1; j <= i; j++) s += C[j]; return s / k; };
+  const R = new Array(n).fill(null); let ag = 0, al = 0;
+  for (let i = 1; i < n; i++) { const d = C[i] - C[i - 1], up = Math.max(0, d), dn = Math.max(0, -d);
+    if (i <= 2) { ag += up / 2; al += dn / 2; } else { ag = (ag + up) / 2; al = (al + dn) / 2; } if (i >= 2) R[i] = al ? 100 - 100 / (1 + ag / al) : 100; }
+  const ibsOf = d => d.h > d.l ? (d.c - d.l) / (d.h - d.l) : 0.5;
+  const nextWD = day => { const d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6))); do d.setUTCDate(d.getUTCDate() + 1); while (!isBizDay(d.toISOString().slice(0, 10).replace(/-/g, ''))); return d; };
+  const lastOfMonth = day => nextWD(day).getUTCMonth() !== +day.slice(4, 6) - 1;
+  const T = [];                                                    // operazioni passate e aperte
+  for (let i = Math.max(5, k200 - 1); i < n; i++) {
+    const m2 = sma(i, k200);
+    if (m2 != null && C[i] > m2 && R[i] != null && R[i] < 10 && (i < n - 1 || !S.ddLive)) {
+      let j = i + 1; while (j < n && !(C[j] > sma(j, 5))) j++;
+      const open = j >= n || (j === n - 1 && S.ddLive);
+      T.push({k: 'rsi2', i, j: open ? null : j, e: C[i], x: open ? null : C[j]}); i = open ? n : j;
+    }
+  }
+  for (let i = 1; i < n; i++) {
+    const live = i === n - 1 && S.ddLive;
+    if (!live && ibsOf(D[i]) < 0.2) T.push({k: 'ibs', i, j: i + 1 < n && !(i + 1 === n - 1 && S.ddLive) ? i + 1 : null, e: C[i], x: i + 1 < n ? C[i + 1] : null});
+    if (!live && lastOfMonth(D[i].day)) { const j = i + 3; T.push({k: 'tom', i, j: j < n && !(j === n - 1 && S.ddLive) ? j : null, e: C[i], x: j < n ? C[j] : null}); }
+  }
+  for (const t of T) if (t.j == null) t.x = null;
+  const L = n - 1, d = D[L];
+  S.dsig = {T, k200, now: {day: d.day, live: S.ddLive, c: C[L], m200: sma(L, k200), m5: sma(L, 5), rsi: R[L], ibs: ibsOf(d), lom: lastOfMonth(d.day)}};
+}
+function dailyHtml() {
+  if (!isStk()) return '';
+  const Z = S.dsig; if (!Z) return '<div class="r t0"><b>Su più giorni</b>: carico le sedute di borsa...</div>';
+  const z = Z.now, D = S.dd, dd = s => s.slice(6) + '/' + s.slice(4, 6), qd = z.live ? 'se chiude adesso' : 'all’ultima chiusura (' + dd(z.day) + ')';
+  const opn = k => Z.T.filter(t => t.k === k && t.j == null).pop(), last = k => Z.T.filter(t => t.k === k).pop();
+  const ck = (ok, s) => '<li class="' + (ok ? 'y' : 'n') + '">' + s + '</li>', out = [];
+  const row = (k, dir, title, items, act) => { if (!PSU[k]) return; out.push('<div class="r t' + dir + '"><b>' + DSET[k].n + '</b> — ' + title + '<ul class="ck">' + items.join('') + '</ul>' + (act ? act + '<br>' : '') + '<small>' + DSET[k].st.map(dstat).join('<br>') + '. Fonte: ' + DSET[k].src + '.</small></div>'); };
+  const up = z.m200 != null && z.c > z.m200, o1 = opn('rsi2');
+  row('rsi2', o1 || (up && z.rsi < 10) ? 1 : 0, o1 ? '<b>operazione aperta</b>' : up && z.rsi < 10 ? '<b>SEGNALE ' + (z.live ? 'in formazione' : 'alla chiusura') + '</b>' : 'nessun segnale',
+    [ck(up, 'Sopra la media di ' + Z.k200 + ' sedute (' + fp(z.m200) + ')' + (Z.k200 < 200 ? ' — storico Binance corto, la regola vuole 200' : '')), ck(z.rsi < 10, 'RSI(2) ' + qd + ': ' + (z.rsi == null ? '-' : z.rsi.toFixed(1)) + ' (serve sotto 10)')],
+    o1 ? 'Comprato il ' + dd(D[o1.i].day) + ' a ' + fp(o1.e) + ', ora ' + pct((z.c / o1.e - 1) * 100) + '. Esce alla prima chiusura sopra la media a 5 sedute (ora ' + fp(z.m5) + ').' : up && z.rsi < 10 ? 'Regola: si compra in chiusura (16:00 New York, 22:00 italiane) e si esce alla prima chiusura sopra la media a 5 sedute. Niente stop nella regola originale.' : '');
+  const o2 = opn('ibs');
+  row('ibs', o2 || (z.live && z.ibs < 0.2) ? 1 : 0, o2 ? '<b>operazione aperta</b>' : z.live && z.ibs < 0.2 ? '<b>SEGNALE in formazione</b>' : 'nessun segnale',
+    [ck(z.ibs < 0.2, 'Chiusura ' + qd + ' al ' + Math.round(z.ibs * 100) + '% tra minimo e massimo della seduta (serve sotto 20%)')],
+    o2 ? 'Segnale alla chiusura del ' + dd(D[o2.i].day) + ' a ' + fp(o2.e) + ': si vende alla chiusura della seduta successiva.' : z.live && z.ibs < 0.2 ? 'Regola: compra in chiusura, vendi alla chiusura della seduta dopo.' : '');
+  const o3 = opn('tom');
+  row('tom', o3 || z.lom ? 1 : 0, o3 ? '<b>operazione aperta</b>' : z.lom ? '<b>SEGNALE: oggi è l’ultima seduta del mese</b>' : 'nessun segnale',
+    [ck(z.lom || !!o3, 'Ultima seduta del mese: si compra in chiusura e si tiene 3 sedute')], o3 ? 'Comprato il ' + dd(D[o3.i].day) + ' a ' + fp(o3.e) + ', ora ' + pct((z.c / o3.e - 1) * 100) + '.' : '');
+  return out.length ? '<div class="lbl" style="margin-top:6px">Su più giorni (risultati su 10 anni di borsa reale)</div>' + out.join('') + '<div class="lbl">Dentro la giornata (Andrea Cimi e studi)</div>' : '';
+}
+function drawDaily(x, X, Y, pw) {
+  if (!SHOW.su || !S.dsig || !isStk()) return;
+  const tf = TFMS[S.tf], D = S.dd, XT = t => X(Math.floor(t / tf) * tf);
+  for (const t of S.dsig.T) {
+    if (!PSU[t.k]) continue;
+    const xa = XT(D[t.i].last), ya = Y(t.e); if (xa == null || ya == null || xa < 0) continue;
+    const xb = t.j != null ? XT(D[t.j].last) : pw, yb = t.x != null ? Y(t.x) : null, r = t.x != null ? (t.x / t.e - 1) * 100 : null;
+    x.strokeStyle = 'rgba(255,213,79,.8)'; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(xa, ya); x.lineTo(xb == null ? pw : xb, yb == null ? ya : yb); x.stroke(); x.setLineDash([]);
+    const lab = '▲ ' + DSET[t.k].n.split(' (')[0] + (r != null ? ' ' + (r >= 0 ? '+' : '') + r.toFixed(2) + '%' : ' aperta'), w = x.measureText(lab).width + 8;
+    x.fillStyle = '#ffd54f'; x.fillRect(Math.max(2, xa - 4), ya + 6, w, 14); x.fillStyle = '#111'; x.fillText(lab, Math.max(6, xa), ya + 16.5);
+  }
+}
+
+function sessRanges() {                                            // [{k, i0, i1}]: azioni = 9:30-16:00 New York, crypto = giorno UTC
+  const C = S.C, out = []; let cur = null;
+  for (let i = 0; i < C.length; i++) { const t = C[i].t; if (isStk() && !inRTH(t)) { cur = null; continue; }
+    const k = isStk() ? nyOf(t).day : Math.floor(t / DAY); if (cur && cur.k === k) cur.i1 = i; else out.push(cur = {k, i0: i, i1: i}); }
+  return out;
+}
+function levelsStk() {
+  const C = S.C, n = C.length, R = sessRanges(), last = C[n - 1], curK = inRTH(last.t) ? nyOf(last.t).day : null;
+  S.lvDay = -1; S.lv = null;
+  const pr0 = R.filter(r => r.k !== curK && r.i1 - r.i0 >= 3).pop(); if (!pr0) return;
+  let hi = -Infinity, lo = Infinity; for (let i = pr0.i0; i <= pr0.i1; i++) { hi = Math.max(hi, C[i].h); lo = Math.min(lo, C[i].l); }
+  const pr = profile(pr0.i0, pr0.i1, 120), cr = R.find(r => r.k === curK);
+  S.lv = {pdh: hi, pdl: lo, poc: pr && pr.poc, vah: pr && pr.vah, val: pr && pr.val, open: cr ? C[cr.i0].o : null};
+  if (!SHOW.lev) return;
+  const add = (price, color, title, st) => { if (price != null) lvLines.push(cs.createPriceLine({price, color, lineWidth: 1, lineStyle: st, axisLabelVisible: true, title})); };
+  add(hi, '#b0bec5', 'Max ieri', 2); add(lo, '#b0bec5', 'Min ieri', 2); add(S.lv.poc, '#ffd54f', 'POC ieri', 2);
+  add(S.lv.vah, 'rgba(255,213,79,.6)', 'VAH ieri', 3); add(S.lv.val, 'rgba(255,213,79,.6)', 'VAL ieri', 3); add(S.lv.open, '#8d6e63', 'Apertura 9:30', 3);
+  const pc = C[pr0.i1].c; if (cr) add(pc, '#78909c', 'Chiusura ieri (gap ' + ((C[cr.i0].o / pc - 1) * 100).toFixed(2) + '%)', 1);
+}
+
 // ---------------------------------------------------------------- viste rapide
-const VIEWS = {flusso: ['fp', 'heat', 'tab', 'sig', 'walls', 'bub'], livelli: ['vwap', 'prof', 'liq', 'lev', 'sess', 'sig', 'tab'], pattern: ['pat', 'fibl', 'div', 'tab'], tutto: Object.keys(DEF_SHOW)};
+const VIEWS = {setup: ['su', 'vwap', 'lev', 'tab', 'bub'], flusso: ['fp', 'heat', 'tab', 'sig', 'walls', 'bub'], livelli: ['vwap', 'prof', 'liq', 'lev', 'sess', 'sig', 'tab'], pattern: ['pat', 'fibl', 'div', 'tab'], tutto: Object.keys(DEF_SHOW)};
 function zoomView() {
   const w = chM.timeScale().width() || 900, n = S.C.length; if (!n) return;
   if (localStorage.fr_view === 'flusso') { const k = Math.max(MOB ? 4 : 6, Math.floor(w / (MOB ? 58 : 92))); chM.timeScale().setVisibleLogicalRange({from: n - k + 1, to: n + 0.9}); }
@@ -1216,7 +1550,7 @@ function syncTog() {
   document.querySelectorAll('#tog input').forEach(cb => { cb.checked = !!SHOW[cb.dataset.k]; });
   document.querySelectorAll('#tog button').forEach(b => b.classList.toggle('on', b.dataset.v === localStorage.fr_view));
 }
-document.querySelectorAll('#tog button').forEach(b => b.onclick = () => { try { PSH = {fig: 1, str: 1, arm: 1, rsi: 1, ...JSON.parse(localStorage.fr_pat || '{}')}; } catch (e) { } pfamSync(); setView2(b.dataset.v, true); });
+document.querySelectorAll('#tog button').forEach(b => b.onclick = () => { try { PSU = {rsi2: 1, ibs: 1, tom: 1, sr: 1, vd: 1, vaf: 1, vat: 1, orb: 1, nz: 1, ...JSON.parse(localStorage.fr_su || '{}')}; renderSetups(); } catch (e) { } try { PSH = {fig: 1, str: 1, arm: 1, rsi: 1, ...JSON.parse(localStorage.fr_pat || '{}')}; } catch (e) { } pfamSync(); setView2(b.dataset.v, true); });
 
 // ---------------------------------------------------------------- Fibonacci automatico: gamba piu' ampia delle ultime 120 candele
 const FIBS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
@@ -1253,6 +1587,82 @@ const FIGN = ['Triangolo simmetrico', 'Triangolo ascendente', 'Triangolo discend
 const REVN = ['Doppio massimo', 'Doppio minimo', 'Testa e spalle', 'Testa e spalle rovesciato'], ARMN = ['Armonico Gartley', 'Armonico Bat', 'Armonico Butterfly', 'Armonico Crab'];
 // t titolo, s disegno, c cos'e', u come si usa (passi), a attenzione, k cosa accendere, f famiglia pattern, n nomi per la prova storica
 const GUIDE = [
+  {v: 1, t: 'Cosa fanno davvero banche e fondi (e cosa puoi vedere)',
+    s: gb(10, 20, 60, 50, gB, 0.25) + gt(16, 14, 'dealer', gB) + gb(80, 30, 60, 40, gG, 0.25) + gt(86, 24, 'gestori', gG) + gb(150, 40, 60, 30, gR, 0.25) + gt(152, 34, 'hedge fund', gR) + gp('0,80 220,80', '#555c6e'),
+    c: 'Secondo Andrea Cimi le banche non vanno "a caccia di stop": eseguono ordini enormi per i clienti e cercano liquidità, cioè prezzi dove possono comprare o vendere tanto senza spostare il mercato. Per questo spezzano gli ordini, li eseguono vicino al VWAP e nascondono le quantità (iceberg, dark pool).',
+    u: ['<b>Posizioni settimanali (CFTC COT)</b>: ogni venerdì l’ente di controllo USA pubblica quanti contratti hanno banche dealer, gestori (fondi pensione, ETF) e hedge fund. FlowRadar li mostra nel pannello "Grandi operatori" per S&P 500, Nasdaq, Bitcoin, Ether, oro e argento.', '<b>Fuori borsa (FINRA)</b>: per ogni azione, quante azioni sono passate ogni giorno fuori dalle borse (dark pool e grandi intermediari). Un giorno con volume fuori borsa molto sopra la media dice che si muovono pacchi grossi.', '<b>VWAP</b>: è il prezzo su cui vengono giudicati i trader delle banche. Lontano dal VWAP (2 deviazioni) le istituzioni smettono di inseguire.', '<b>Volumi e delta</b>: chi compra e vende a mercato, candela per candela. Le banche usano soprattutto ordini limite: si vedono come assorbimento (tanto volume aggressivo da una parte e prezzo fermo).'],
+    a: 'Nella prova dal 2019 su S&P 500 e Nasdaq, sapere che hedge fund o gestori erano molto lunghi o molto corti non ha anticipato le 4 settimane successive in modo coerente (a volte meglio, a volte peggio della media). Il COT serve a sapere chi tiene cosa, non quando entrare. Gamma e opzioni (GEX), che Cimi usa molto, richiedono dati a pagamento e non sono in FlowRadar.',
+    src: '<a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank">CFTC</a>, <a href="https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data" target="_blank">FINRA</a>, video di Andrea Cimi su stop hunt e VWAP'},
+  {v: 1, t: 'RSI(2) di Connors: comprare la discesa dentro un trend (la più solida)', k: ['su'],
+    s: gp('5,80 220,30', gB, 1) + gt(150, 26, 'media 200 giorni', gB) + gp('5,60 40,44 70,30 95,22 115,40 130,52', gW) + gp('130,52 160,30 190,20', gG, 1) + go(130, 52, gG) + gt(100, 74, 'RSI(2) sotto 10', gY),
+    c: 'Strategia pubblicata da Larry Connors e Cesar Alvarez nel 2008 e rifatta da molti negli anni. Quando un indice è in trend al rialzo (sopra la media di 200 giorni) e scende per 2-3 giorni di fila in modo brusco, tende a rimbalzare. È la stessa idea di Cimi del prezzo "tirato" che torna al valore, ma su più giorni.',
+    u: ['Solo azioni e indici, guardando le chiusure delle 16:00 di New York (22:00 italiane).', 'Il titolo deve chiudere sopra la media delle ultime 200 sedute.', 'RSI a 2 periodi sotto 10 in chiusura (sotto 5 è ancora più forte).', 'Si compra in chiusura e si esce alla prima chiusura sopra la media delle ultime 5 sedute. Di solito 3-4 giorni.', 'Nel pannello Setup vedi, prima della chiusura, se il segnale si sta formando.'],
+    a: 'Prova su 10 anni di dati reali di borsa: RSI(2) Connors, SPY+QQQ: 160 operazioni, 71% in utile, media +0.55% dopo i costi, profit factor 2.28 (met? 1.66 e 3.51), 0.159% per giorno investito; RSI(2) < 5, SPY+QQQ: 83 operazioni, 77% in utile, media +0.62% dopo i costi, profit factor 2.60 (met? 1.98 e 3.59), 0.189% per giorno investito. Tenere l’indice e basta ha reso in media 0,063% al giorno: questa strategia rende di più per ogni giorno in cui i soldi sono investiti, e sta fuori dal mercato quasi sempre. Sulle 17 azioni: RSI(2) Connors, 17 azioni: 1092 operazioni, 71% in utile, media +0.94% dopo i costi, profit factor 1.81 (met? 1.75 e 1.85), 0.243% per giorno investito — ma sono azioni scelte oggi, cioè quelle andate bene: il dato è gonfiato. Senza stop, un crollo come il 2020 o il 2022 fa male: sommando le operazioni, la discesa peggiore è stata dell’11%.',
+    src: 'L. Connors e C. Alvarez, "Short Term Trading Strategies That Work" (2008)'},
+  {v: 1, t: 'IBS: chiusura vicino al minimo della giornata', k: ['su'],
+    s: gc(60, 10, 14, 66, 72, 0) + gp('75,70 110,70', gY, 1) + gt(115, 74, 'chiude nel 20% basso', gY) + gc(170, 30, 34, 60, 66, 1),
+    c: 'Internal Bar Strength: dove chiude il prezzo tra minimo e massimo della seduta. Sugli ETF degli indici, una chiusura nel 20% più basso è spesso seguita da una salita il giorno dopo: chi vende a fine giornata spinge il prezzo troppo in basso.',
+    u: ['Solo azioni e indici.', 'A fine seduta guarda dove chiude rispetto a minimo e massimo: sotto il 20% è il segnale.', 'Si compra in chiusura e si vende alla chiusura del giorno dopo.'],
+    a: 'Prova su 10 anni: IBS < 0.2, SPY+QQQ: 839 operazioni, 56% in utile, media +0.19% dopo i costi, profit factor 1.42 (met? 1.46 e 1.37), 0.193% per giorno investito. Tante operazioni da un giorno: i costi contano molto, con commissioni alte il vantaggio sparisce.',
+    src: '<a href="https://arxiv.org/html/2306.12434v1" target="_blank">studio sull’IBS (arXiv 2023)</a>, che riprende A. Pagonidis'},
+  {v: 1, t: 'Inizio mese e notte: dove si concentra il guadagno delle azioni', k: ['su'],
+    s: [20, 60, 100, 140, 180].map((v, i) => gb(v, 50 - (i === 2 ? 30 : 6), 24, i === 2 ? 30 : 6, i === 2 ? gG : '#555c6e', 0.8)).join('') + gt(80, 80, 'fine mese / inizio mese', gG),
+    c: 'Due effetti documentati da decenni. Dal 1926 al 2005 quasi tutto il guadagno delle azioni USA è arrivato tra l’ultimo giorno del mese e i primi 3 del mese dopo, quando arrivano stipendi, contributi pensionistici e acquisti dei fondi. E quasi tutto il guadagno dell’indice arriva di notte, tra la chiusura e l’apertura del giorno dopo, non durante la seduta.',
+    u: ['Inizio mese: compra in chiusura dell’ultima seduta del mese, vendi alla chiusura della terza seduta del mese nuovo.', 'Notte: chi usa il day trading sugli indici lotta contro un mercato che di giorno, in media, non sale.'],
+    a: 'Prova su 10 anni: Inizio mese, SPY+QQQ: 220 operazioni, 60% in utile, media +0.34% dopo i costi, profit factor 1.47 (met? 1.68 e 1.29), 0.114% per giorno investito; Solo notte (chiusura -> apertura), SPY+QQQ: 4622 operazioni, 55% in utile, media +0.02% dopo i costi, profit factor 1.09 (met? 1.12 e 1.06), 0.024% per giorno investito; Solo giorno (apertura -> chiusura), SPY+QQQ: 4622 operazioni, 53% in utile, media -0.00% dopo i costi, profit factor 1.00 (met? 0.98 e 1.01), -0.001% per giorno investito.',
+    src: '<a href="https://ideas.repec.org/a/taf/ufajxx/v64y2008i2p49-64.html" target="_blank">McConnell e Xu, Equity Returns at the Turn of the Month</a>; Cliff, Cooper e Gulen, Return Differences between Trading and Non-trading Hours (2008)'},
+  {v: 1, t: 'Filtro di trend: sopra o sotto la media di 200 giorni',
+    s: gp('5,70 220,40', gB) + gp('5,60 50,40 90,48 130,24 160,30 180,62 215,76', gW) + go(176, 54, gR) + gt(150, 86, 'sotto: fuori', gR),
+    c: 'Ricerca di Mebane Faber (2007): stare investiti quando l’indice è sopra la sua media lunga e uscire quando ci scende sotto non guadagna molto di più del tenere sempre, ma evita buona parte dei crolli. Serve come filtro per le altre strategie: Connors compra solo sopra la media.',
+    u: ['Sopra la media di 200 sedute: si cercano solo acquisti.', 'Sotto: meglio stare fuori o molto più leggeri.'],
+    a: 'Prova su 10 anni: Sopra media 200 giorni, SPY+QQQ: 50 operazioni, 30% in utile, media +4.89% dopo i costi, profit factor 4.65 (met? 4.09 e 5.49), 0.065% per giorno investito. Con questa regola si vince 1 volta su 3: tante piccole uscite inutili e poche tenute lunghe che pagano tutto.',
+    src: 'M. Faber, "A Quantitative Approach to Tactical Asset Allocation", Journal of Wealth Management (2007)'},
+  {v: 1, t: 'Stop run (Andrea Cimi)', k: ['su', 'tab'], su: ['stoprun'],
+    s: gp('5,60 40,52 80,58 120,50 150,56', gW) + gp('5,30 220,30', '#555c6e', 1) + gt(150, 26, 'massimo importante') + gc(170, 12, 22, 46, 50, 1) + gp('178,18 215,50', gR, 1) + go(170, 14, gR) + gt(186, 80, 'obiettivo: apertura', gG),
+    c: 'La strategia con cui Cimi dice di aver guadagnato 150.000 $. Quando il prezzo supera un massimo (o minimo) importante scattano tutti gli stop piazzati lì: si vede una candela con volume enorme e quasi solo acquisti (o vendite) a mercato. Se è la fine di un movimento e non l’inizio, finiti gli stop non resta nessuno a spingere e il prezzo torna indietro.',
+    u: ['Il prezzo deve sfondare un massimo o minimo che molti guardano.', 'Volume della candela almeno 3 volte la media delle precedenti.', 'Delta (acquisti meno vendite a mercato) almeno un terzo del volume, nella direzione della rottura.', 'Deve arrivare dopo un movimento già fatto (esaurimento), non come prima spinta.', 'Ingresso alla chiusura della candela, contro la rottura. Stop appena oltre l’estremo. Obiettivo: l’apertura della candela dello stop run.', 'Cimi la usa sui futures S&P nella sessione di Londra, quando c’è poca liquidità.'],
+    a: 'Cimi dichiara circa 50% di operazioni vinte e profit factor 2,2 su circa 100 operazioni reali. Sui dati Binance i movimenti sono troppo piccoli rispetto ai costi: guarda la prova qui sotto prima di usarla.',
+    src: 'video "The Order Flow Strategy That Made Me $150k" di Andrea Cimi'},
+  {v: 1, t: 'VWAP 2 deviazioni + divergenza CVD (Andrea Cimi)', k: ['su', 'vwap', 'tab'], su: ['vwapdiv'],
+    s: gp('5,70 220,40', gB) + gp('5,30 220,0', gB, 1) + gt(150, 12, '+2 dev', gB) + gp('5,62 60,40 90,48 130,8 150,22 165,5 185,28 215,44', gW) + go(130, 8) + go(165, 5, gR) + gt(170, 70, 'torna al VWAP', gG),
+    c: 'Le istituzioni comprano e vendono intorno al VWAP. Quando il prezzo arriva a 2 deviazioni standard dal VWAP è "tirato": se intanto i compratori aggressivi diminuiscono (CVD più basso dell’estremo precedente) e arriva una candela forte nell’altra direzione, il prezzo tende a tornare al VWAP.',
+    u: ['Il prezzo tocca la seconda deviazione del VWAP della giornata.', 'Fa un nuovo massimo, ma il CVD è più basso del massimo di poco prima (divergenza).', 'Arriva una candela di iniziativa: almeno un terzo del volume a mercato verso il VWAP.', 'Ingresso alla chiusura, stop poco oltre l’estremo, obiettivo il VWAP.'],
+    a: 'Nei giorni di trend forte il prezzo cammina lungo la seconda deviazione per ore: per questo servono tutte e tre le conferme.',
+    src: 'video "Order Flow Divergence" e "VWAP" di Andrea Cimi'},
+  {v: 1, t: 'Area di valore: rottura vera o falsa (Andrea Cimi)', k: ['su', 'lev', 'tab'], su: ['vaf', 'vat'],
+    s: gb(0, 30, 220, 30, gY, 0.12) + gt(4, 26, 'VAH ieri', gY) + gt(4, 72, 'VAL ieri', gY) + gp('5,50 40,40 70,24 85,20 100,36 140,52 175,62', gW) + [[70, 8], [85, 6], [100, 22]].map((v, i) => gb(v[0] - 4, 90 - v[1], 8, v[1], i === 2 ? gG : '#555c6e', 0.8)).join('') + gt(110, 90, 'rientra con più volume'),
+    c: 'L’area di valore è la fascia di prezzi dove ieri è passato il 70% dei volumi. Quando il prezzo esce, Cimi guarda il volume: se esce con volume che cresce la rottura è vera e si segue; se esce con poco volume e poi rientra con più volume, chi ha rotto resta intrappolato e il prezzo va verso l’altro lato dell’area.',
+    u: ['Accendi "Livelli di ieri": sulle azioni vedi VAH e VAL della seduta precedente.', 'Rottura falsa: candela fuori con volume sotto la media, poi candela che rientra con più volume. Ingresso al rientro, stop oltre l’estremo fuori, obiettivo l’altro lato dell’area.', 'Rottura vera: due chiusure fuori con volume in crescita e sopra la media. Si segue, stop dentro l’area, obiettivo 2 volte il rischio.'],
+    a: 'Funziona meglio dove il volume è quello vero della borsa. Su Binance il volume delle azioni è quello dei trader Binance, non di Wall Street.',
+    src: 'video "How to Trade Fake Breakouts" di Andrea Cimi'},
+  {v: 1, t: 'Opening range breakout 5 minuti (studio 2024)', k: ['su', 'lev', 'tab'], su: ['orb'],
+    s: gb(20, 30, 20, 30, gY, 0.25) + gc(30, 28, 32, 56, 62, 1) + gt(8, 80, '9:30-9:35', gY) + gp('40,34 80,26 110,30 150,14 210,6', gG) + gp('40,62 220,62', gR, 1) + gt(150, 74, 'stop 10% ATR', gR),
+    c: 'Ricerca di Zarattini, Barbon e Aziz (2024): la prima candela da 5 minuti dopo l’apertura di Wall Street dice in che direzione andrà la giornata, soprattutto per le azioni "in gioco", cioè con volume insolito quel giorno (notizie, trimestrali). Gli autori riportano risultati molto buoni dal 2016 al 2023 sulle azioni USA.',
+    u: ['Solo azioni (SPY, QQQ, Nvidia, Tesla...).', 'Se la prima candela 9:30-9:35 di New York (15:30-15:35 italiane) è verde si compra all’apertura della seconda, se è rossa si vende.', 'Stop al 10% dell’escursione media giornaliera degli ultimi 14 giorni.', 'Uscita alla chiusura (16:00 New York, 22:00 italiane).', 'Lo studio filtra le azioni con volume dei primi 5 minuti almeno 2 volte il normale: FlowRadar lo indica nella lista conferme.'],
+    a: 'Lo studio sceglie ogni giorno le 20 azioni più "in gioco" tra migliaia. Qui ne abbiamo 17 fisse, quindi il filtro principale è debole.',
+    src: '<a href="https://ideas.repec.org/p/chf/rpseri/rp2498.html" target="_blank">Zarattini, Barbon, Aziz - A Profitable Day Trading Strategy For The U.S. Equity Market</a>'},
+  {v: 1, t: 'Noise area + VWAP (studio 2024)', k: ['su', 'vwap'], su: ['noise'],
+    s: gp('5,30 220,22', gV, 1) + gp('5,62 220,70', gV, 1) + gp('5,46 50,40 90,52 120,36 150,16 190,10 215,14', gW) + go(150, 16, gG) + gt(4, 86, 'fascia di rumore dei 14 giorni', gV),
+    c: 'Ricerca di Zarattini, Aziz e Barbon (2024) su SPY: ogni giorno c’è una fascia di movimento "normale" intorno all’apertura, calcolata sui 14 giorni precedenti. Quando il prezzo esce dalla fascia, spesso continua: si segue il movimento e si esce quando torna dentro o attraversa il VWAP.',
+    u: ['Solo azioni. La fascia viola sul grafico è quella di oggi.', 'Si controlla solo ogni mezz’ora (10:00, 10:30, ...): se la chiusura è fuori fascia si entra.', 'Uscita quando torna sotto il bordo della fascia o del VWAP, comunque alle 16:00.'],
+    a: 'Gli autori riportano buoni risultati su 17 anni di SPY, ma altri che l’hanno rifatta hanno trovato risultati più deboli. Funziona nei giorni di trend e perde nei giorni laterali.',
+    src: '<a href="https://www.sfi.ch/de/publications/n-24-97-beat-the-market-an-effective-intraday-momentum-strategy-for-s-p500-etf-spy" target="_blank">Zarattini, Aziz, Barbon - Beat the Market</a>'},
+  {v: 1, t: 'Momentum intraday: la prima ora predice l’ultima mezz’ora',
+    s: gb(0, 10, 40, 75, gB, 0.15) + gb(180, 10, 40, 75, gB, 0.15) + gp('5,60 35,38 80,44 130,50 180,40 215,22', gW) + gt(2, 8, 'prima ora', gB) + gt(170, 8, 'ultima mezz’ora', gB),
+    c: 'Studio di Gao, Han, Li e Zhou (Journal of Financial Economics, 2018): se l’indice sale nella prima mezz’ora (rispetto alla chiusura del giorno prima), tende a salire anche nell’ultima mezz’ora, perché i fondi che devono ribilanciare a fine giornata seguono la stessa direzione. È un effetto piccolo ma documentato su molti anni.',
+    u: ['Guarda dove è SPY alle 10:00 di New York rispetto alla chiusura di ieri.', 'Stessa direzione alle 15:30, uscita alle 16:00.'],
+    a: 'Prova sui dati di FlowRadar: Momentum 1a ora -> ultima mezz’ora SPY+QQQ 1442 operazioni, 45% in utile, media -0.018% dopo i costi, profit factor 0.81; Momentum 1a->ultima mezz’ora SPY+QQQ 360 operazioni, 41% in utile, media -0.005% dopo i costi, profit factor 0.93.',
+    src: '<a href="https://econpapers.repec.org/RePEc:eee:jfinec:v:129:y:2018:i:2:p:394-414" target="_blank">Gao, Han, Li, Zhou - Market intraday momentum</a>'},
+  {v: 1, t: 'Chiusura del gap sugli indici',
+    s: gp('5,60 60,50 90,56', gW) + gp('90,56 220,56', '#78909c', 1) + gp('110,24 140,30 170,44 200,55', gW) + gt(100, 16, 'apertura in gap', gW) + gt(120, 72, 'chiusura di ieri', '#78909c'),
+    c: 'Nella classifica di Cimi è una strategia di livello B: sugli indici i gap (apertura lontana dalla chiusura di ieri) si chiudono spesso nel corso della giornata. Cimi parla del 60-70% dei casi.',
+    u: ['Sulle azioni FlowRadar disegna la riga "Chiusura ieri" con la percentuale del gap.', 'Gap piccoli si chiudono quasi sempre, quelli grandi molto meno.'],
+    a: 'Prova su 10 anni di SPY e QQQ: Chiusura gap 0.1-0.5% SPY+QQQ 2424 operazioni, 72% in utile, media -0.002% dopo i costi, profit factor 0.99; Chiusura gap 0.5-1% SPY+QQQ 1122 operazioni, 56% in utile, media -0.009% dopo i costi, profit factor 0.97; Chiusura gap 1-5% SPY+QQQ 633 operazioni, 50% in utile, media +0.046% dopo i costi, profit factor 1.09. Che i gap piccoli si chiudano spesso è vero (7 volte su 10), ma il guadagno quando si chiudono è piccolo e la perdita quando non si chiudono è grande: in media zero. Solo sui gap grandi (1-5%) resta un piccolo vantaggio.'},
+  {v: 1, t: 'La classifica degli strumenti secondo Andrea Cimi',
+    s: [['S', 'indici, futures, footprint', gY], ['A', 'profilo volumi, big trades, heatmap, GEX, ORB, COT', gG], ['B', 'VWAP, CVD, ATR, rottura e ritest, gap', gB], ['C-E', 'Fibonacci, RSI, MACD, figure, armonici', gR]].map((v, i) => gt(4, 16 + i * 20, v[0], v[2]) + gt(34, 16 + i * 20, v[1], gW)).join(''),
+    c: 'Cimi ha messo in classifica quasi tutti gli strumenti di trading. In alto quelli che mostrano cosa fanno davvero i soldi (volumi, ordini, opzioni), in basso quelli calcolati solo sul prezzo passato.',
+    u: ['Livello S e A: profilo volumi, footprint, ordini grandi, heatmap del book, esposizione gamma, opening range breakout, COT. In FlowRadar ci sono tutti tranne la gamma.', 'Livello B: VWAP, CVD, ATR, rottura e ritest, gap sugli indici.', 'Livello C, D, E: Fibonacci, Gann, RSI, MACD, incroci di medie, linee di tendenza, figure, armonici.'],
+    a: 'La nostra prova va nella stessa direzione per gli strumenti in basso (Fibonacci, figure, armonici senza vantaggio). Ma anche gli strumenti in alto, usati da soli e dopo i costi, non bastano: servono a leggere il mercato e a scegliere dove mettere lo stop.'},
   {t: 'Fibonacci (ritracciamenti)', k: ['fibl'], f: 'fib', n: ['Fibonacci 0.5-0.65'],
     s: gb(0, 37, 220, 18, gG, 0.15) + [[12, '0'], [34, '0.382'], [42, '0.5'], [52, '0.618'], [78, '1']].map(v => '<path d="M0 ' + v[0] + 'H220" stroke="#555c6e"/>' + gt(v[1] === '0.5' ? 172 : 192, v[0] + (v[0] > 50 ? 9 : -2), v[1])).join('') + gp('10,78 35,50 45,58 90,12 115,36', gW) + gp('115,36 160,4', gG, 1) + go(115, 36),
     c: 'Dopo una salita o una discesa forte, il prezzo spesso torna indietro di un pezzo prima di continuare. I livelli di Fibonacci dividono quel movimento in percentuali (23.6%, 38.2%, 50%, 61.8%, 78.6%) e le usano come possibili supporti o resistenze.',
@@ -1357,7 +1767,7 @@ const GUIDE = [
 function gStat(names) {
   const s = PSTAT[S.tf]; if (!s || !names) return ''; let n = 0, w = 0, b = 0;
   for (const k of names) for (const d of [1, -1]) { const x = s.p[k + '|' + d]; if (x) { n += x[0]; w += x[0] * x[1]; b += x[0] * s.base[d]; } }
-  return !n ? '' : '<p class="gs"><b>Prova storica ' + S.tf + ':</b> ' + (n < 100 ? 'solo ' + n + ' casi, troppo pochi per dire se funziona.' : (w / n).toFixed(0) + '% vinte su ' + n + ' casi; entrando a caso ' + (b / n).toFixed(0) + '%.') + '</p>';
+  return !n ? '' : '<p class="gs"><b>Prova storica ' + S.tf + ':</b> ' + (n < 100 ? 'solo ' + n + ' casi, troppo pochi per dire se funziona.' : (w / n).toFixed(0) + '% vinte su ' + n + ' casi con stop e obiettivo alla stessa distanza: risultato medio ' + ((2 * w / n - 100) / 100).toFixed(2) + ' R a operazione prima dei costi (1 R = quanto rischi). ' + (2 * w / n - 100 > 4 ? 'Leggermente positivo.' : 'Nessun vantaggio reale.')) + '</p>';
 }
 function gNow(g) {
   const o = [];
@@ -1376,6 +1786,7 @@ function gNow(g) {
 function gFill(d) {
   const g = GUIDE[+d.dataset.g];
   d.querySelector('div').innerHTML = '<svg viewBox="0 0 220 90" role="img" aria-label="Disegno: ' + g.t + '">' + g.s + '</svg><p>' + g.c + '</p><b>Come si usa</b><ol>' + g.u.map(x => '<li>' + x + '</li>').join('') + '</ol><p><b>Attenzione:</b> ' + g.a + '</p>' + gNow(g) + gStat(g.n) +
+    (g.su ? '<p class="gs"><b>Prova sui dati:</b> ' + g.su.map(k => bstat(k)).join('<br>') + '</p>' : '') + (g.src ? '<p class="gx">Fonti: ' + g.src + '</p>' : '') +
     (g.k ? '<button>Mostra solo questo sul grafico</button>' : '<p class="gx">Solo spiegazione: non è disegnato sul grafico.</p>');
   const b = d.querySelector('button'); if (b) b.onclick = () => gShow(g);
 }
@@ -1383,11 +1794,12 @@ function pfamSync() { document.querySelectorAll('#pfam input').forEach(cb => { c
 function gShow(g) {                                                 // temporaneo: i pulsanti Vista rimettono le impostazioni salvate
   SHOW = {}; for (const k in DEF_SHOW) SHOW[k] = g.k.includes(k) || k === 'tab' ? 1 : 0;
   if (g.f) { PSH = {}; for (const f in FAMS) PSH[f] = f === g.f ? 1 : 0; }
+  if (g.su) { for (const k in PSU) PSU[k] = g.su.includes(SETUPS[k].k) ? 1 : 0; renderSetups(); }
   syncTog(); document.querySelectorAll('#tog button').forEach(b => b.classList.remove('on')); applyShow(); pfamSync();
   const n = S.C.length; chM.timeScale().setVisibleLogicalRange({from: n - (MOB ? 90 : 150), to: n + (MOB ? 5 : 10)});
   $('guide').close(); window.scrollTo(0, MOB ? $('wrapMain').offsetTop - 8 : 0);
 }
-$('glist').innerHTML = GUIDE.map((g, i) => '<details data-g="' + i + '"><summary>' + g.t + (g.k ? ' <i>sul grafico</i>' : '') + '</summary><div></div></details>').join('');
+$('glist').innerHTML = GUIDE.map((g, i) => (i === 0 ? '<h4 class="gsec">Strategie verificate (Andrea Cimi e studi pubblicati)</h4>' : i === GUIDE.findIndex(q => !q.v) ? '<h4 class="gsec">Concetti del video</h4>' : '') + '<details data-g="' + i + '"><summary>' + g.t + (g.k ? ' <i>sul grafico</i>' : '') + '</summary><div></div></details>').join('');
 document.querySelectorAll('#glist details').forEach(d => d.ontoggle = () => { if (d.open) gFill(d); });
 $('gopen').onclick = () => { document.querySelectorAll('#glist details[open]').forEach(gFill); $('guide').showModal(); };
 $('gclose').onclick = () => $('guide').close();
@@ -1402,7 +1814,7 @@ document.querySelectorAll('#tog input').forEach(cb => {
   cb.checked = !!SHOW[cb.dataset.k];
   cb.onchange = () => { SHOW[cb.dataset.k] = cb.checked ? 1 : 0; localStorage.fr_show = JSON.stringify(SHOW); applyShow(); };
 });
-if (!VIEWS[localStorage.fr_view]) setView2('flusso'); else { syncTog(); applyShow(); }
+if (!localStorage.fr_v8) { localStorage.fr_v8 = 1; setView2('setup'); } else if (!VIEWS[localStorage.fr_view]) setView2('setup'); else { syncTog(); applyShow(); }
 // telefono bloccato, app cambiata o PC in sospensione: se i dati sono fermi ricarica tutto
 function wakeUp(max) { if (!document.hidden && S.lm && Date.now() - S.lm > max) { S.lm = Date.now(); load(); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveEv(); heatSave(); } else { wakeUp(8000); keepOn(); } });
